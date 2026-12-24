@@ -710,6 +710,8 @@ function drawPay() {
   // pul hali yetmasa ham tugma ko'rinib turadi (kulrang), bosilsa qancha pul kerakligini aytadi
   f.innerHTML = !(sess.cover >= 1 || (ext && sess.paid > 0)) ? `<button class="big off" data-need="1">${X("To‘lash", "Оплатить")}<small>${X("avval pul kiriting", "сначала внесите деньги")}</small></button>` : !sess.cover ? `<button class="big" data-fin="0">${X("Pulni qarzga yozish (muddat uzaymaydi)", "Внести в счёт долга (срок не продлится)")}</button>`
     : opt(sess.cover, sess.cover_cost) + (sess.cover > sess.nights ? opt(sess.nights, sess.total, true) : "");
+  // birinchi pul kiritilgach bekor qilish yo‘q (ochiq turgan so‘rov ham yopiladi)
+  $("cancelBtn").hidden = sess.paid > 0; if (sess.paid > 0) $("ask").hidden = true;
   $("cancelBtn").textContent = !sess.paid ? T("p_cancel") : ext ? X(`Bekor qilish (${fmt(sess.paid)} so‘m hisobingizga yoziladi)`, `Отменить (${fmt(sess.paid)} сум зачислим на ваш счёт)`) : T("p_cancel_dep", {x: fmt(sess.paid)});
   drawTimer();
 }
