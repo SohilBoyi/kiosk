@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#00d95a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<title>Sohil bo‘yi — kiosk</title>
+<style>
+:root{--co:#00d95a;--co2:#00b84c;--on:#04240f;--cot:#007a35;--ink:#0b0d12;--mut:#4d5a52;--line:#cfe3d6;--zone:#c9ffdc;--am:#f2a20c;--rd:#d10028;--gr:#007a35}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:none}
+body{font:20px/1.45 Inter,system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#fff;user-select:none;-webkit-user-select:none;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.scr{position:fixed;inset:0 0 var(--kb,0px) 0;display:flex;flex-direction:column;overflow:hidden}
+.top{background:var(--co);color:var(--on);padding:18px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex:none}
+.top b{font-size:26px;letter-spacing:.02em}
+.top .step{font-size:18px;opacity:.85}
+.body{flex:1;width:min(1000px,100%);margin:0 auto;padding:20px 32px 24px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:40px;line-height:1.15;margin:0}
+h2{font-size:30px;margin:0}
+.mut{color:var(--mut)}
+.big{min-height:84px;border-radius:16px;border:0;background:var(--co);color:var(--on);font-size:28px;font-weight:700;padding:0 28px;width:100%}
+.big:active{background:var(--co2)}
+.big:disabled{background:#dfe9e3;cursor:default}
+.sec{min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:22px;font-weight:600;padding:0 22px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.row>*{flex:1}
+.fld label{display:block;font-size:18px;font-weight:600;margin-bottom:6px}
+.fld input{width:100%;height:72px;border:2px solid var(--line);border-radius:14px;padding:0 18px;font-size:28px;background:#fff;user-select:text;-webkit-user-select:text}
+.fld input:focus{outline:4px solid var(--co);border-color:var(--co)}
+.ph{display:flex;align-items:center;border:2px solid var(--line);border-radius:14px;height:72px;overflow:hidden}
+.ph:focus-within{outline:4px solid var(--co);border-color:var(--co)}
+.ph span{padding:0 4px 0 18px;font-size:28px;color:var(--mut)}
+.ph input{border:0;height:100%;outline:none!important}
+.hint{font-size:16px;color:var(--mut);margin-top:4px}
+.err{color:var(--rd);font-size:20px;min-height:28px;font-weight:600}
+.welcome{font-size:40px;font-weight:800;line-height:1.2;margin:0}
+.welcome span{display:block}
+.langs{display:grid;gap:16px}
+.langs .big{min-height:104px;font-size:36px}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.prices div{background:var(--zone);border-radius:14px;padding:14px 16px}
+.prices small{display:block;font-size:18px;color:var(--mut);line-height:1.35}
+.prices b{display:block;font-size:30px;margin-top:4px}
+.nights{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.nights button{height:108px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:30px;font-weight:700}
+.nights button small{display:block;font-size:19px;font-weight:600;color:var(--mut);margin-top:4px}
+.floors{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.floors button{height:96px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:28px;font-weight:700}
+.floors button small{display:block;font-size:18px;font-weight:600;color:var(--gr)}
+.floors button:disabled{opacity:.45}.floors button:disabled small{color:var(--mut)}
+.floors button[aria-pressed=true]{background:var(--co);color:var(--on);border-color:var(--co)}.floors button[aria-pressed=true] small{color:var(--on)}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-content:start}@media(max-width:600px){.map{grid-template-columns:repeat(3,1fr)}}
+.pg{display:flex;gap:12px;align-items:center;justify-content:center;font-size:20px;font-weight:600}.pg button{min-height:60px;flex:1;border-radius:14px;border:2px solid var(--co2);background:#fff;font-size:22px;font-weight:700}.pg button:disabled{opacity:.35}
+.dots{display:flex;gap:12px}.dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--co2)}.dots i.on{background:var(--co)}
+@keyframes fl{from{opacity:1}to{opacity:0}}.flash{position:fixed;inset:0;background:#fff;pointer-events:none;animation:fl .25s forwards;z-index:9}
+.map button{min-height:92px;border-radius:14px;border:2px solid var(--co2);background:#fff;color:var(--ink);font-size:32px;font-weight:800;line-height:1.1}
+.map button small{display:block;font-size:17px;font-weight:600;margin-top:4px}
+.map button[aria-pressed=true],.beds button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:var(--on)}
+.beds{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:22px;font-weight:700}
+.beds button{min-width:64px;height:60px;border-radius:12px;border:2px solid var(--co2);background:#fff;color:var(--ink);font-size:24px;font-weight:700}
+.foot{position:sticky;bottom:0;background:#fff;padding:14px 0;margin-top:auto;display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--line)}
+#kb{position:fixed;left:0;right:0;bottom:0;background:var(--zone);padding:10px max(8px,calc(50% - 520px));display:grid;gap:8px;z-index:7;touch-action:manipulation}
+#kb div{display:flex;gap:8px;justify-content:center}
+#kb span{flex:1 1 0;height:clamp(50px,7.4vh,76px);display:flex;align-items:center;justify-content:center;border-radius:10px;background:#fff;font-size:28px;font-weight:600;cursor:pointer;box-shadow:0 2px 0 #7fcf9c}
+#kb span:active{background:#7dffad}#kb .w2{flex-grow:2;font-size:22px}#kb .w5{flex-grow:5}#kb .ok2{flex-grow:2.6;background:var(--co);color:var(--on);font-size:22px}
+#kb.num{padding-inline:max(8px,calc(50% - 260px))}
+@media(max-width:600px){#kb,#kb div{gap:5px}#kb{padding:7px 5px}#kb span{font-size:20px;border-radius:7px}#kb .w2,#kb .ok2{font-size:15px}}
+.cover{font-size:30px;font-weight:800;color:var(--cot);margin:0}
+.cover.wait{font-size:22px;font-weight:600;color:var(--mut)}
+.nights button[aria-pressed=true]{background:var(--co);color:var(--on);border-color:var(--co)}
+.nights button[aria-pressed=true] small{color:var(--on)}
+.calc{background:var(--zone);border-radius:16px;padding:18px 22px;font-size:20px}
+.calc .tot{font-size:40px;font-weight:800;margin-top:6px}
+.calc .ln{display:flex;justify-content:space-between;gap:12px}
+.calc .debt{color:var(--rd);font-weight:600}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pay div{border-radius:16px;padding:18px 20px;background:var(--zone)}
+.pay div span{display:block;font-size:18px;color:var(--mut)}
+.pay div b{font-size:40px;line-height:1.1;white-space:nowrap}
+.pay .in{background:var(--zone)}.pay .in b{color:var(--gr)}
+.pay .left{background:var(--co);color:var(--on)}.pay .left span{color:var(--on)}
+.timer{font-size:22px;font-weight:700}
+.timer.low{color:var(--rd)}
+.test{border:2px dashed var(--am);border-radius:14px;padding:12px 14px}
+.test .row button{height:60px;border-radius:12px;border:0;background:var(--am);font-weight:700;font-size:20px}
+.room{font-size:72px;font-weight:800;color:var(--cot);line-height:1}
+.ok{font-size:64px;line-height:1}
+.choice{width:100%;border:3px solid var(--am);border-radius:18px;padding:18px 20px;background:#fff8e8}
+.choice .q{font-size:26px;font-weight:700;margin:0 0 14px}
+.choice .big{font-size:24px;min-height:80px}
+.choice .big.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.chmsg{font-size:28px;font-weight:700;margin:0;padding:16px 20px;border-radius:16px;background:var(--zone);color:var(--gr);width:100%}
+.ov{position:fixed;inset:0;background:rgba(5,8,20,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.ov .box{background:#fff;border-radius:20px;padding:28px;width:min(640px,100%);display:flex;flex-direction:column;gap:18px}
+.spin{position:fixed;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;z-index:8}
+.cam{display:flex;gap:18px;align-items:center;background:var(--zone);border-radius:16px;padding:14px 18px}
+.cam video,.shots video{width:200px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#c9e8d5;transform:scaleX(-1);flex:none}
+.cam b{display:block;font-size:24px;line-height:1.25}.cam small{display:block;font-size:16px;color:var(--mut);margin-top:4px}
+.shots{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}.shots video{width:min(420px,100%)}
+.home{justify-content:center}.home .big{min-height:84px;font-size:clamp(28px,4.4vw,38px);line-height:1.2;border-radius:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.who{background:var(--zone);border-radius:16px;padding:22px 26px}.who dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:0}.who dt{font-size:17px;color:var(--mut)}.who dd{margin:2px 0 0;font-size:28px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}#whoX:not(:empty){margin-top:16px}@media(max-width:600px){.who dd{font-size:22px}}
+.big.off{background:#dfe9e3}
+.big small{display:block;font-size:.68em;font-weight:600}
+.big.line{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.ph span,.top .step{flex:none;white-space:nowrap}
+@media(max-width:600px){.body{padding-inline:20px}.top{padding:14px 20px}.top b{font-size:22px}.sec[style*="200px"]{flex:0 0 110px!important;padding:0 8px}.row .big{padding:0 12px;font-size:24px}.cam{flex-wrap:wrap}.cam video{width:120px}}
+@media(min-width:700px) and (max-height:900px){#regForm{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:12px 18px}#regForm .two{display:contents}#regForm>.row,#regForm>.err,#regForm>.cover{grid-column:1/-1}#regForm>.err:empty{display:none}#regForm .big,#regForm .sec{min-height:68px}}
+@media(max-width:600px){.pay{gap:8px}.pay div{padding:12px}.pay div b{font-size:30px}}
+#sHome{background:#fff url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22 viewBox=%220 0 160 160%22%3E%3Cg fill=%22none%22 stroke=%22%2300d95a%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M160.0 80.0L136.6 103.4L136.6 136.6L103.4 136.6L80.0 160.0L56.6 136.6L23.4 136.6L23.4 103.4L0.0 80.0L23.4 56.6L23.4 23.4L56.6 23.4L80.0 0.0L103.4 23.4L136.6 23.4L136.6 56.6ZM128.0 99.9L108.1 108.1L99.9 128.0L80.0 119.8L60.1 128.0L51.9 108.1L32.0 99.9L40.2 80.0L32.0 60.1L51.9 51.9L60.1 32.0L80.0 40.2L99.9 32.0L108.1 51.9L128.0 60.1L119.8 80.0ZM34.0 0.0L24.0 10.0L24.0 24.0L10.0 24.0L0.0 34.0L-10.0 24.0L-24.0 24.0L-24.0 10.0L-34.0 0.0L-24.0 -10.0L-24.0 -24.0L-10.0 -24.0L-0.0 -34.0L10.0 -24.0L24.0 -24.0L24.0 -10.0ZM34.0 160.0L24.0 170.0L24.0 184.0L10.0 184.0L0.0 194.0L-10.0 184.0L-24.0 184.0L-24.0 170.0L-34.0 160.0L-24.0 150.0L-24.0 136.0L-10.0 136.0L-0.0 126.0L10.0 136.0L24.0 136.0L24.0 150.0ZM194.0 0.0L184.0 10.0L184.0 24.0L170.0 24.0L160.0 34.0L150.0 24.0L136.0 24.0L136.0 10.0L126.0 0.0L136.0 -10.0L136.0 -24.0L150.0 -24.0L160.0 -34.0L170.0 -24.0L184.0 -24.0L184.0 -10.0ZM194.0 160.0L184.0 170.0L184.0 184.0L170.0 184.0L160.0 194.0L150.0 184.0L136.0 184.0L136.0 170.0L126.0 160.0L136.0 150.0L136.0 136.0L150.0 136.0L160.0 126.0L170.0 136.0L184.0 136.0L184.0 150.0Z%22/%3E%3Cpath d=%22M92.0 80.0Q106.0 91.0 120.0 80.0Q106.0 69.0 92.0 80.0ZM88.5 88.5Q90.6 106.2 108.3 108.3Q106.2 90.6 88.5 88.5ZM80.0 92.0Q69.0 106.0 80.0 120.0Q91.0 106.0 80.0 92.0ZM71.5 88.5Q53.8 90.6 51.7 108.3Q69.4 106.2 71.5 88.5ZM68.0 80.0Q54.0 69.0 40.0 80.0Q54.0 91.0 68.0 80.0ZM71.5 71.5Q69.4 53.8 51.7 51.7Q53.8 69.4 71.5 71.5ZM80.0 68.0Q91.0 54.0 80.0 40.0Q69.0 54.0 80.0 68.0ZM88.5 71.5Q106.2 69.4 108.3 51.7Q90.6 53.8 88.5 71.5ZM5.0 0.0Q12.5 6.0 20.0 0.0Q12.5 -6.0 5.0 0.0ZM3.5 3.5Q4.6 13.1 14.1 14.1Q13.1 4.6 3.5 3.5ZM0.0 5.0Q-6.0 12.5 0.0 20.0Q6.0 12.5 0.0 5.0ZM-3.5 3.5Q-13.1 4.6 -14.1 14.1Q-4.6 13.1 -3.5 3.5ZM-5.0 0.0Q-12.5 -6.0 -20.0 0.0Q-12.5 6.0 -5.0 0.0ZM-3.5 -3.5Q-4.6 -13.1 -14.1 -14.1Q-13.1 -4.6 -3.5 -3.5ZM-0.0 -5.0Q6.0 -12.5 -0.0 -20.0Q-6.0 -12.5 -0.0 -5.0ZM3.5 -3.5Q13.1 -4.6 14.1 -14.1Q4.6 -13.1 3.5 -3.5ZM5.0 160.0Q12.5 166.0 20.0 160.0Q12.5 154.0 5.0 160.0ZM3.5 163.5Q4.6 173.1 14.1 174.1Q13.1 164.6 3.5 163.5ZM0.0 165.0Q-6.0 172.5 0.0 180.0Q6.0 172.5 0.0 165.0ZM-3.5 163.5Q-13.1 164.6 -14.1 174.1Q-4.6 173.1 -3.5 163.5ZM-5.0 160.0Q-12.5 154.0 -20.0 160.0Q-12.5 166.0 -5.0 160.0ZM-3.5 156.5Q-4.6 146.9 -14.1 145.9Q-13.1 155.4 -3.5 156.5ZM-0.0 155.0Q6.0 147.5 -0.0 140.0Q-6.0 147.5 -0.0 155.0ZM3.5 156.5Q13.1 155.4 14.1 145.9Q4.6 146.9 3.5 156.5ZM165.0 0.0Q172.5 6.0 180.0 0.0Q172.5 -6.0 165.0 0.0ZM163.5 3.5Q164.6 13.1 174.1 14.1Q173.1 4.6 163.5 3.5ZM160.0 5.0Q154.0 12.5 160.0 20.0Q166.0 12.5 160.0 5.0ZM156.5 3.5Q146.9 4.6 145.9 14.1Q155.4 13.1 156.5 3.5ZM155.0 0.0Q147.5 -6.0 140.0 0.0Q147.5 6.0 155.0 0.0ZM156.5 -3.5Q155.4 -13.1 145.9 -14.1Q146.9 -4.6 156.5 -3.5ZM160.0 -5.0Q166.0 -12.5 160.0 -20.0Q154.0 -12.5 160.0 -5.0ZM163.5 -3.5Q173.1 -4.6 174.1 -14.1Q164.6 -13.1 163.5 -3.5ZM165.0 160.0Q172.5 166.0 180.0 160.0Q172.5 154.0 165.0 160.0ZM163.5 163.5Q164.6 173.1 174.1 174.1Q173.1 164.6 163.5 163.5ZM160.0 165.0Q154.0 172.5 160.0 180.0Q166.0 172.5 160.0 165.0ZM156.5 163.5Q146.9 164.6 145.9 174.1Q155.4 173.1 156.5 163.5ZM155.0 160.0Q147.5 154.0 140.0 160.0Q147.5 166.0 155.0 160.0ZM156.5 156.5Q155.4 146.9 145.9 145.9Q146.9 155.4 156.5 156.5ZM160.0 155.0Q166.0 147.5 160.0 140.0Q154.0 147.5 160.0 155.0ZM163.5 156.5Q173.1 155.4 174.1 145.9Q164.6 146.9 163.5 156.5Z%22 stroke-width=%222%22/%3E%3Ccircle cx=%2280%22 cy=%2280%22 r=%227%22/%3E%3C/g%3E%3C/svg%3E") center/160px}
+#sHome .top{justify-content:center;text-align:center;padding:20px}#sHome .top b{font-size:clamp(28px,4.6vw,50px);line-height:1.1}
+#sHome #go{border:0;box-shadow:0 0 0 12px #fff,0 16px 40px 8px rgba(4,36,15,.22);max-width:720px;align-self:center}
+.tel{margin:0;flex:none;background:var(--co);color:var(--on);text-align:center;font-size:34px;font-weight:800;padding:14px 20px;letter-spacing:.02em}
+</style>
+</head>
+<body>
+
+<section class="scr" id="sLogin" hidden>
+  <div class="top"><b>SOHIL BO‘YI HOSTEL · kiosk</b></div>
+  <form class="body" id="loginForm" autocomplete="off" style="max-width:560px">
+    <h2>Kioskni ulash</h2>
+    <p class="mut">Bir marta: direktor yaratgan «Kiosk» login va parolini kiriting. Kiosk bir yil davomida shu login bilan ishlaydi.</p>
+    <div class="fld"><label for="lgL">Login</label><input id="lgL" autocapitalize="none" spellcheck="false"></div>
+    <div class="fld"><label for="lgP">Parol</label><input id="lgP" type="password"></div>
+    <div class="err" id="lgErr"></div>
+    <button class="big">Ulash</button>
+  </form>
+</section>
+
+<section class="scr" id="sHome" hidden>
+  <div class="top"><b>SOHIL BO‘YI HOSTEL</b></div>
+  <div class="body home"><button class="big" id="go" data-ru="Регистрация">Ro‘yxatdan o‘tish</button></div>
+  <p class="tel">Tel: 77 400 09 60</p>
+</section>
+
+<section class="scr" id="sScan" hidden>
+  <div class="top"><b data-ru="Ищу вас">Sizni qidiryapman</b></div>
+  <div class="body" style="justify-content:center"><div class="shots">
+    <video id="cam" autoplay muted playsinline></video><h2 id="camSt" aria-live="polite"></h2>
+    <p class="mut" style="margin:0;font-size:17px" data-ru="Лицо только сравнивается для узнавания, фото не сохраняется.">Yuzingiz faqat tanish uchun solishtiriladi, surat saqlanmaydi.</p>
+    <p class="mut" id="camMem" style="margin:0;font-size:15px"></p>
+    <div class="row" style="width:100%"><button class="sec" data-go="home" data-ru="Назад">Orqaga</button><button class="sec" id="scanSkip" data-ru="Я здесь впервые">Birinchi marta keldim</button></div>
+  </div></div>
+</section>
+
+<section class="scr" id="sWho" hidden>
+  <div class="top"><b id="whoTop"></b></div>
+  <div class="body" style="justify-content:center">
+    <h1 id="whoHi"></h1>
+    <div class="who"><dl id="whoF"></dl><div id="whoX" class="mut" style="font-size:20px"></div></div>
+    <div class="err" id="whoErr"></div>
+    <div class="row"><button class="big" id="whoYes" data-ru="Это я">Men</button><button class="big line" id="whoNo" data-ru="Это не я">Men emas</button></div>
+    <button type="button" class="sec" data-go="home" data-ru="Назад">Orqaga</button>
+  </div>
+</section>
+
+<section class="scr" id="sReg" hidden>
+  <div class="top"><b data-t="reg_title"></b><span class="step">1 / 4</span></div>
+  <form class="body" id="regForm" autocomplete="off">
+    <p class="cover wait" id="regMsg" hidden></p>
+    <div class="two"><div class="fld"><label for="rName" data-ru="Имя">Ism</label><input id="rName" inputmode="none" autocapitalize="words" spellcheck="false" placeholder="Alisher"></div>
+    <div class="fld"><label for="rSur" data-ru="Фамилия">Familiya</label><input id="rSur" inputmode="none" autocapitalize="words" spellcheck="false" placeholder="Karimov"></div></div>
+    <div class="fld"><label for="rPhone" data-t="phone_l"></label><div class="ph"><span>+998</span><input id="rPhone" inputmode="none" maxlength="12" placeholder="90 123 45 67"></div></div>
+    <div class="fld"><label for="rBirth" data-ru="День, месяц, год рождения">Tug‘ilgan kun, oy, yil</label><input id="rBirth" inputmode="none" autocomplete="off" placeholder="05.03.1990"></div>
+    <div class="err" id="regErr"></div>
+    <div class="row"><button type="button" class="sec" data-go="home" style="flex:0 0 200px" data-t="back"></button><button class="big" data-t="next"></button></div>
+  </form>
+</section>
+
+<section class="scr" id="sFace" hidden>
+  <div class="top"><b data-ru="Узнавание по лицу">Yuzdan tanish</b><span class="step" data-ru="по желанию">ixtiyoriy</span></div>
+  <div class="body" style="justify-content:center">
+    <div id="fcAsk" style="display:flex;flex-direction:column;gap:18px">
+      <h2 data-ru="Сделать фото? В следующий раз я вас узнаю">Suratga tushasizmi? Keyingi safar sizni tanib olaman</h2>
+      <p style="margin:0" data-ru="Не придётся вводить имя и телефон. Цифровой шаблон лица хранится на этом компьютере, само фото не сохраняется. Удалить его можно в любое время через кассира.">Ism va telefon yozmaysiz. Yuzingizning raqamli belgisi shu kompyuterda saqlanadi, surat saqlanmaydi. Istalgan vaqtda kassirga aytib o‘chirtirasiz.</p>
+      <div class="row"><button class="big" id="fcYes" data-ru="Согласен, сделать фото">Roziman, suratga tushaman</button><button class="big line" id="fcNo" data-ru="Продолжить без фото">Suratsiz davom etish</button></div>
+      <p class="mut" style="margin:0" data-ru="Заселиться можно и без согласия.">Rozi bo‘lmasangiz ham joylashaverasiz.</p>
+    </div>
+    <div id="fcCam" class="shots" hidden><video id="cam2" autoplay muted playsinline></video><div class="dots" id="fcDots"></div><h2 id="fcSt" aria-live="polite"></h2>
+      <button class="sec" id="fcSkip" data-ru="Пропустить">O‘tkazib yuborish</button></div>
+  </div>
+</section>
+
+<section class="scr" id="sNights" hidden>
+  <div class="top"><b data-t="n_title"></b><span class="step">2 / 4</span></div>
+  <div class="body">
+    <div class="mut" id="nHead" style="font-size:20px"></div>
+    <div class="nights" id="nightBtns"></div>
+    <div class="calc" id="quote"></div>
+    <div class="err" id="nErr"></div>
+    <div class="row"><button type="button" class="sec" data-go="nback" style="flex:0 0 200px" data-t="back"></button><button class="big" id="startBtn" disabled></button></div>
+  </div>
+</section>
+
+<section class="scr" id="sRoom" hidden>
+  <div class="top"><b data-ru="Выберите место">Joyni tanlang</b><span class="step">3 / 4</span></div>
+  <div class="body">
+    <div class="mut" id="rHint" style="font-size:20px"></div>
+    <div class="floors" id="floorBtns"></div>
+    <div class="map" id="map"></div>
+    <div class="pg" id="pg" hidden></div>
+    <div class="foot"><div class="beds" id="beds" hidden></div><div class="err" id="rErr"></div>
+    <div class="row"><button type="button" class="sec" data-go="nights" style="flex:0 0 200px" data-ru="Назад">Orqaga</button><button class="big" id="pickBtn" disabled></button></div></div>
+  </div>
+</section>
+
+<section class="scr" id="sPay" hidden>
+  <div class="top"><b data-t="p_title"></b><span class="step">4 / 4 · <span class="timer" id="timer">10:00</span></span></div>
+  <div class="body">
+    <h2 id="payHold"></h2>
+    <div class="pay"><div><span data-t="p_total"></span><b id="pTotal">0</b></div><div class="in"><span data-t="p_paid"></span><b id="pPaid">0</b></div><div class="left"><span id="pLeftL"></span><b id="pLeft">0</b></div></div>
+    <p class="cover" id="pCover"></p>
+    <p style="margin:0;font-size:22px" data-th="p_inst"></p>
+    <p class="mut" style="margin:0;font-size:18px" data-t="p_note"></p>
+    <div class="test" id="testBox" hidden><div class="mut" style="font-size:16px;margin-bottom:8px">TEST REJIMI — kupyura qabul qilgich o‘rniga tugmalar (pul haqiqatan yoziladi, «Kiosk» kassasiga tushadi)</div><div class="row" id="testBills"></div></div>
+    <div class="err" id="pErr"></div>
+    <button class="sec" id="cancelBtn"></button>
+    <div class="row" id="finishRow"></div>
+  </div>
+</section>
+
+<section class="scr" id="sDone" hidden>
+  <div class="top"><b data-t="d_title"></b></div>
+  <div class="body" style="justify-content:center;text-align:center;align-items:center">
+    <div class="ok">✅</div>
+    <div class="room" id="dRoom"></div>
+    <p style="font-size:30px;font-weight:700;margin:0" id="dShow" data-t="d_show"></p>
+    <p class="mut" style="font-size:22px;margin:0" id="dSub" data-t="d_sub"></p>
+    <div class="calc" id="dInfo" style="width:100%;text-align:left"></div>
+    <p class="chmsg" id="dChMsg" hidden></p>
+    <p class="mut" id="dFace" style="margin:0" hidden></p>
+    <button class="big" data-go="home" id="dOk" data-t="d_ok"></button>
+  </div>
+</section>
+
+<section class="scr" id="sCancel" hidden>
+  <div class="top"><b data-t="c_top"></b></div>
+  <div class="body" style="justify-content:center;text-align:center;align-items:center">
+    <div class="ok">ℹ️</div>
+    <p style="font-size:30px;font-weight:700;margin:0" id="cTitle"></p>
+    <p class="mut" style="font-size:22px;margin:0" id="cText"></p>
+    <div class="choice" id="cCh" hidden><p class="q" id="cChQ"></p><div class="row"><button class="big" data-ch="cash" data-t="c_cash"></button><button class="big alt" data-ch="dep" data-t="ch_dep"></button></div></div>
+    <p class="chmsg" id="cChMsg" hidden></p>
+    <button class="big" data-go="home" id="cOk" data-t="c_home"></button>
+  </div>
+</section>
+
+<div class="ov" id="ask" hidden><div class="box"><h2 data-t="a_title"></h2><p style="margin:0;font-size:22px" id="askX"></p><div class="row"><button class="sec" id="askNo" data-t="a_no"></button><button class="big" id="askYes" style="background:var(--rd);color:#fff" data-t="a_yes"></button></div></div></div>
+<div class="spin" id="spin" hidden></div>
+<div id="kb" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Math.round(Number(n) || 0).toLocaleString("ru-RU").replace(/\u00a0/g, " ");
+const ddmm = s => s ? s.slice(8, 10) + "." + s.slice(5, 7) : "";
+
+/* ---------- tillar: uzc — o'zbekcha (kirill), uz — o'zbekcha (lotin), ru — ruscha ---------- */
+let LANG = "uz", kbLat = true;
+const L = {
+  reg_title: ["Рўйхатдан ўтиш", "Ro‘yxatdan o‘tish", "Регистрация"],
+  name_l: ["Исм ва фамилия (паспортдагидек)", "Ism va familiya (pasportdagidek)", "Имя и фамилия (как в паспорте)"],
+  name_ph: ["Масалан: Алишер Каримов", "Masalan: Alisher Karimov", "Например: Алишер Каримов"],
+  phone_l: ["Телефон рақами", "Telefon raqami", "Номер телефона"],
+  pass_l: ["Паспорт (ID-карта) серияси ва рақами", "Pasport (ID-karta) seriyasi va raqami", "Серия и номер паспорта (ID-карты)"],
+  pass_hint: ["Лотин ҳарфларида. Паспортни кассирга кўрсатасиз — у текширади ва E-mehmon’да рўйхатдан ўтказади.",
+    "Lotin harflarida. Pasportni kassirga ko‘rsatasiz — u tekshiradi va E-mehmon’da ro‘yxatdan o‘tkazadi.",
+    "Латинскими буквами. Паспорт покажете кассиру — он проверит и зарегистрирует вас в E-mehmon."],
+  back: ["Орқага", "Orqaga", "Назад"],
+  next: ["Давом этиш", "Davom etish", "Далее"],
+  e_name: ["Исм ва фамилиянгизни тўлиқ ёзинг", "Ism va familiyangizni to‘liq yozing", "Введите имя и фамилию полностью"],
+  e_phone: ["Телефон рақамини тўлиқ ёзинг: 9 та рақам", "Telefon raqamini to‘liq yozing: 9 ta raqam", "Введите номер телефона полностью: 9 цифр"],
+  e_pass: ["Паспорт серияси ва рақамини ёзинг (масалан AB1234567)", "Pasport seriyasi va raqamini yozing (masalan AB1234567)", "Введите серию и номер паспорта (например AB1234567)"],
+  n_title: ["Неча кеча?", "Necha kecha?", "Сколько ночей?"],
+  n_cheap: ["арзон нарх", "arzon narx", "дешевле"],
+  n_month: ["1 ой", "1 oy", "1 месяц"],
+  q_pick: ["Кечалар сонини танланг.", "Kechalar sonini tanlang.", "Выберите количество ночей."],
+  q_calc: ["Ҳисобланмоқда…", "Hisoblanmoqda…", "Считаем…"],
+  q_free: ["Сақланган кунларингиз (бепул)", "Saqlangan kunlaringiz (bepul)", "Ваши сохранённые дни (бесплатно)"],
+  q_days: ["{n} кун", "{n} kun", "{n} дн."],
+  q_dep: ["Депозитингиздан", "Depozitingizdan", "С вашего депозита"],
+  q_debt: ["Аввалги қарзингиз", "Avvalgi qarzingiz", "Ваш прежний долг"],
+  q_until: ["{d} соат 11:00 гача", "{d} soat 11:00 gacha", "до 11:00 {d}"],
+  sum: ["сўм", "so‘m", "сум"],
+  q_zero: ["Тўлов керак эмас", "To‘lov kerak emas", "Оплата не нужна"],
+  q_min: ["Камида {x} сўм тўласангиз ҳам жойлашасиз — қолгани қарз бўлиб ёзилади.", "Kamida {x} so‘m to‘lasangiz ham joylashasiz — qolgani qarz bo‘lib yoziladi.",
+    "Можно заселиться, оплатив минимум {x} сум, — остаток запишется в долг."],
+  start_pay: ["", "To‘lovga o‘tish", ""],
+  start_free: ["Жойлашиш", "Joylashish", "Заселиться"],
+  p_title: ["Тўлов", "To‘lov", "Оплата"],
+  p_hold: ["{g} · жой банд: <span style=\"color:var(--cot)\">хона {r}, {b}-жой</span>", "{g} · joy band: <span style=\"color:var(--cot)\">xona {r}, {b}-joy</span>",
+    "{g} · место забронировано: <span style=\"color:var(--cot)\">комната {r}, место {b}</span>"],
+  p_total: ["Тўлаш керак", "To‘lash kerak", "К оплате"],
+  p_paid: ["Киритилди", "Kiritildi", "Внесено"],
+  p_left: ["Қолди", "Qoldi", "Осталось"],
+  p_inst: ["", "Kupyuralarni <b>birma-bir</b> kiriting. Ko‘proq yoki kamroq ham kiritsangiz bo‘ladi. Tugatgach, pastdagi yashil tugmani bosing.",
+    "Вставляйте купюры <b>по одной</b>. Когда сумма будет внесена, заселение завершится автоматически."],
+  p_note: ["", "Kiosk qaytim bermaydi: ortiqcha pul depozitingizda qoladi va keyingi safar hisobga olinadi.", "Киоск не выдаёт сдачу: лишние деньги останутся на депозите и будут учтены в следующий раз."],
+  p_finish: ["Шу пулга жойлашиш — {x} сўм қарз бўлади", "Shu pulga joylashish — {x} so‘m qarz bo‘ladi", "Заселиться на эту сумму — {x} сум будет долгом"],
+  p_cancel: ["Бекор қилиш", "Bekor qilish", "Отменить"],
+  p_cancel_dep: ["", "Bekor qilish ({x} so‘m qaytadi yoki depozitda qoladi)", ""],
+  a_title: ["Тўловни бекор қиласизми?", "To‘lovni bekor qilasizmi?", "Отменить оплату?"],
+  a_dep: ["Киритилган {x} сўмни кейинги экранда кассирдан қайтариб олиш ёки депозитда қолдиришни танлайсиз.",
+    "Kiritilgan {x} so‘mni keyingi ekranda kassirdan qaytarib olish yoki depozitda qoldirishni tanlaysiz.",
+    "На следующем экране вы выберете: забрать внесённые {x} сум у кассира или оставить на депозите."],
+  a_free: ["Банд қилинган жой бўшатилади.", "Band qilingan joy bo‘shatiladi.", "Бронь места будет снята."],
+  a_no: ["Йўқ, давом этаман", "Yo‘q, davom etaman", "Нет, продолжить"],
+  a_yes: ["Ҳа, бекор қилиш", "Ha, bekor qilish", "Да, отменить"],
+  d_title: ["Жойлашдингиз", "Joylashdingiz", "Вы заселены"],
+  d_room: ["Хона {r} · {b}-жой", "Xona {r} · {b}-joy", "Комната {r} · место {b}"],
+  d_show: ["Кассирга паспортингизни кўрсатинг", "Kassirga pasportingizni ko‘rsating", "Покажите паспорт кассиру"],
+  d_sub: ["Кассир паспортни текширади, E-mehmon’да рўйхатдан ўтказади ва калит беради.", "Kassir pasportni tekshiradi, E-mehmon’da ro‘yxatdan o‘tkazadi va kalit beradi.",
+    "Кассир проверит паспорт, зарегистрирует вас в E-mehmon и выдаст ключ."],
+  d_paid: ["Тўланди (нақд)", "To‘landi (naqd)", "Оплачено (наличные)"],
+  d_debt: ["Қарз (кассирга тўлайсиз)", "Qarz (kassirga to‘laysiz)", "Долг (оплатить кассиру)"],
+  d_dep: ["Ортиқча — депозитингизда", "Ortiqcha — depozitingizda", "Переплата — на вашем депозите"],
+  d_ok: ["Тайёр", "Tayyor", "Готово"],
+  c_top: ["Тўлов тугалланмади", "To‘lov tugallanmadi", "Оплата не завершена"],
+  c_timeout: ["Вақт тугади", "Vaqt tugadi", "Время истекло"],
+  c_cancel: ["Тўлов бекор қилинди", "To‘lov bekor qilindi", "Оплата отменена"],
+  c_dep: ["Киритилган {x} сўм депозитингизга ёзилди — телефон рақамингиз бўйича кейинги сафар ҳисобга олинади. Савол бўлса — кассирга мурожаат қилинг.",
+    "Kiritilgan {x} so‘m depozitingizga yozildi — telefon raqamingiz bo‘yicha keyingi safar hisobga olinadi. Savol bo‘lsa — kassirga murojaat qiling.",
+    "Внесённые {x} сум зачислены на ваш депозит — учтём при следующем заселении по номеру телефона. Если есть вопросы — обратитесь к кассиру."],
+  c_none: ["Жой бўшатилди. Пул киритилмаган.", "Joy bo‘shatildi. Pul kiritilmagan.", "Бронь снята. Деньги не вносились."],
+  c_home: ["Бош саҳифа", "Bosh sahifa", "На главную"],
+  ch_dep: ["Депозитда қолсин", "Depozitda qolsin", "Оставить на депозите"],
+  ch_dep_ok: ["{x} сўм депозитингизда — кейинги сафар ҳисобга олинади.", "{x} so‘m depozitingizda — keyingi safar hisobga olinadi.", "{x} сум на вашем депозите — учтём при следующем заселении."],
+  c_q: ["Киритилган {x} сўм. Нима қиламиз?", "Kiritilgan {x} so‘m. Nima qilamiz?", "Внесено {x} сум. Что сделать?"],
+  c_cash: ["Пулни кассирдан қайтариб оламан", "Pulni kassirdan qaytarib olaman", "Забрать деньги у кассира"],
+  c_cash_ok: ["Кассирга боринг: у {x} сўм қайтаради.", "Kassirga boring: u {x} so‘m qaytaradi.", "Подойдите к кассиру: он вернёт {x} сум."],
+  spin: ["Кутинг…", "Kuting…", "Подождите…"],
+  net: ["Интернет билан алоқа йўқ. Қайта уриниб кўринг", "Internet bilan aloqa yo‘q. Qayta urinib ko‘ring", "Нет связи с интернетом. Попробуйте ещё раз"],
+  e_busy: ["Киоск банд: олдинги меҳмон тўловни тугатмаган. Бир дақиқадан кейин қайта уриниб кўринг", "", "Киоск занят: предыдущий гость ещё не завершил оплату. Попробуйте через минуту"],
+  e_nobed: ["Бўш жой йўқ. Кассирга мурожаат қилинг", "", "Свободных мест нет. Обратитесь к кассиру"],
+  e_min: ["Камида {x} сўм киритинг", "", "Внесите минимум {x} сум"],
+  e_sess: ["Сеанс топилмади. Бошидан бошланг", "", "Сеанс не найден. Начните сначала"],
+  e_srv: ["Сервер банд. Бир неча сониядан кейин қайта уриниб кўринг", "", "Сервер занят. Попробуйте через несколько секунд"]
+};
+const RU2 = {start_pay: "Перейти к оплате", p_cancel_dep: "Отменить ({x} сум вернём или оставим на депозите)",
+  p_inst: "Вставляйте купюры <b>по одной</b>. Можно внести больше или меньше. Когда закончите, нажмите зелёную кнопку внизу."};
+/** O'zbekcha lotin → kirill. Teglar, {x} va E-mehmon o'zgarmaydi. */
+const CY = {"o‘": "ў", "g‘": "ғ", sh: "ш", ch: "ч", yo: "ё", yu: "ю", ya: "я", ye: "е", a: "а", b: "б", d: "д", f: "ф", g: "г", h: "ҳ", i: "и", j: "ж", k: "к", l: "л", m: "м", n: "н", o: "о", p: "п", q: "қ", r: "р", s: "с", t: "т", u: "у", v: "в", x: "х", y: "й", z: "з", "’": "ъ", c: "ц", w: "в"};
+function cyr(t) {
+  return String(t).split(/(<[^>]*>|\{\w+\}|E-mehmon)/).map((p, i) => i % 2 ? p : p.replace(/(^|[^a-zA-Z‘’])([eE])/g, (_, a, e) => a + (e === "E" ? "Э" : "э"))
+    .replace(/o‘|g‘|sh|ch|yo(?!‘)|yu|ya|ye|[a-z’]/gi, m => { const l = m.toLowerCase(), c = l === "e" ? "е" : CY[l] || m; return m[0] !== m[0].toLowerCase() ? c.toUpperCase() : c; })).join("");
+}
+/** Yozuv tanlangan tilda: o'zbekcha matn va ruschasi. */
+const X = (uz, ru) => LANG === "ru" ? ru : LANG === "uzc" ? cyr(uz) : uz;
+function T(k, v) { const a = L[k]; let s = a ? (LANG === "ru" ? RU2[k] || a[2] || a[1] : LANG === "uzc" ? a[0] || cyr(a[1]) : a[1]) : k; for (const x in v || {}) s = s.split("{" + x + "}").join(v[x]); return s; }
+/** Kecha so'zi: ruschada son bilan kelishadi (1 ночь, 2 ночи, 5 ночей). */
+function nightsW(n) {
+  if (LANG === "uzc") return n + " кеча";
+  if (LANG === "uz") return n + " kecha";
+  const a = n % 10, b = n % 100;
+  return n + (a === 1 && b !== 11 ? " ночь" : a >= 2 && a <= 4 && (b < 12 || b > 14) ? " ночи" : " ночей");
+}
+/** Tarif nomi (serverdan o'zbekcha lotin keladi). */
+function tarifName(l) {
+  if (LANG === "uz") return l;
+  const ru = LANG === "ru", m = /^(\d+) oy(?: \+ (\d+) tun)?$/.exec(l), p = /^(\d+)\+ tun$/.exec(l);
+  if (l === "Kunlik") return ru ? "посуточно" : "Кунлик";
+  if (l === "Oylik") return ru ? "месяц" : "Ойлик";
+  if (l === "Saqlangan kunlar") return ru ? "сохранённые дни" : "Сақланган кунлар";
+  if (p) return ru ? "от " + p[1] + " ночей" : p[1] + "+ тун";
+  if (m) return ru ? m[1] + " мес." + (m[2] ? " + " + nightsW(+m[2]) : "") : m[1] + " ой" + (m[2] ? " + " + m[2] + " тун" : "");
+  return l;
+}
+/** Server xatolari o'zbekcha (lotin) keladi — tanish xatolarni tarjima qiladi. */
+function trErr(msg) {
+  if (LANG === "uz" || !msg) return msg;
+  if (/^Internet bilan aloqa/.test(msg)) return T("net");
+  if (/^Kiosk band/.test(msg)) return T("e_busy");
+  if (/^Bo‘sh joy yo‘q/.test(msg)) return T("e_nobed");
+  const k = /^Kamida ([\d\s]+) so‘m kiriting/.exec(msg); if (k) return T("e_min", {x: k[1].trim()});
+  if (/^Seans topilmadi/.test(msg)) return T("e_sess");
+  if (/^(Server band|Ichki xato)/.test(msg)) return T("e_srv");
+  if (/^Ism va familiya/.test(msg)) return T("e_name");
+  if (/^Telefon raqamini/.test(msg)) return T("e_phone");
+  if (LANG === "uzc") return cyr(msg);
+  if (/^Avvalgi qarz/.test(msg)) return "У вас есть прежний долг. Обратитесь к кассиру.";
+  if (/band bo‘ldi|hozirgina band/.test(msg)) return "Это место уже заняли. Выберите другое.";
+  if (/^Bu joy kioskda/.test(msg)) return "Это место недоступно. Выберите другое.";
+  if (/^Tunlar sonini/.test(msg)) return "Укажите число ночей: от 1 до 365.";
+  if (/^Tug‘ilgan/.test(msg)) return "Выберите правильные день, месяц и год рождения";
+  if (/^Yuz yozuvi/.test(msg)) return "Не удалось узнать вас. Начните сначала и зарегистрируйтесь.";
+  return "Ошибка. Обратитесь к кассиру.";
+}
+function applyLang() {
+  document.documentElement.lang = LANG === "ru" ? "ru" : LANG === "uzc" ? "uz-Cyrl" : "uz";
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = T(el.dataset.t));
+  document.querySelectorAll("[data-th]").forEach(el => el.innerHTML = T(el.dataset.th));
+  document.querySelectorAll("[data-tph]").forEach(el => el.placeholder = T(el.dataset.tph));
+  document.querySelectorAll("[data-ru]").forEach(el => { if (!el.dataset.uz) el.dataset.uz = el.textContent; el.textContent = X(el.dataset.uz, el.dataset.ru); });
+  kbLat = LANG === "uz";
+  $("spin").textContent = T("spin");
+  if (K) drawNightBtns();
+}
+
+const TOK = "hh_kiosk_token";
+const SRV = "https://script.google.com/macros/s/AKfycbwbarYPCQEPjQImeYy4toSsBu_3yD2Ik38Bt4lhLRUIAypmjwnn7ZyY4vJqcGHc-fq8/exec?ekran=1";   // «Hostel hisob» dasturi
+let LIV = null, TABLE = null, BEDS = null, FLOOR = null, PICK = null, RP = 0;
+let WHO = null, SAMPLES = [];
+let memTok = "", K = null, G = {}, nights = 0, Q = null, sess = null, poll = null, tick = null, idle = null, back = null, busy = false, deadline = 0;
+const tokGet = () => { try { return localStorage.getItem(TOK) || memTok; } catch (e) { return memTok; } };
+const tokSet = t => { memTok = t || ""; try { t ? localStorage.setItem(TOK, t) : localStorage.removeItem(TOK); } catch (e) {} };
+
+function gs(action, body) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 60000);
+  return fetch(SRV, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, credentials: "omit", signal: ac.signal, body: JSON.stringify({a: action, b: body || {}, t: tokGet()})})
+    .then(x => x.json()).catch(() => { throw new Error("Internet bilan aloqa yo‘q. Qayta urinib ko‘ring"); }).finally(() => clearTimeout(to));
+}
+async function api(action, body) {
+  const r = await gs(action, body);
+  if (r && r.error) {
+    if (r.code === 401 && action !== "login") { tokSet(""); show("Login"); throw new Error("auth"); }
+    throw new Error(r.error);
+  }
+  return r;
+}
+async function withSpin(fn) { $("spin").hidden = false; try { return await fn(); } finally { $("spin").hidden = true; } }
+
+/* ---------- ekran: surmasdan sig'dirish va to'liq ekran ---------- */
+/** Ko'rinib turgan bo'lim ekranga sig'masa — kichraytiriladi, hech narsa surilmaydi. */
+function fit() {
+  const sc = [...document.querySelectorAll(".scr")].find(x => !x.hidden), b = sc && sc.querySelector(".body"); if (!b) return;
+  b.style.zoom = ""; let z = 1;
+  for (let i = 0; i < 8 && sc.scrollHeight > sc.clientHeight + 1; i++) { z *= Math.min(.97, Math.max(.7, sc.clientHeight / sc.scrollHeight)); b.style.zoom = z; }
+  sc.scrollTop = 0;
+}
+let fitQ = 0;
+const fitSoon = () => { if (!fitQ) fitQ = requestAnimationFrame(() => { fitQ = 0; fit(); }); };
+addEventListener("resize", fitSoon);
+new MutationObserver(m => { if (m.some(x => x.target.id !== "timer" && !(x.target.closest && x.target.closest("#kb")))) fitSoon(); }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"]});
+/** Brauzer to'liq ekranga faqat bosilgandan keyin ruxsat beradi: birinchi bosishda o'tadi, chiqib ketsa — keyingisida qaytadi. */
+function fullScreen() {
+  const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (!f || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try { const p = f.call(d, {navigationUI: "hide"}); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+document.addEventListener("click", e => {
+  // qurilma kamerasi oynasini ochadigan bosishlarga aralashmaydi: brauzer bitta bosishda faqat bittasiga ruxsat beradi
+  if (!e.isTrusted || !$("sLogin").hidden || e.target.closest("label,input[type=file]")) return;
+  fullScreen();
+});
+
+/* ---------- ekranlar ---------- */
+const SCR = ["Login", "Home", "Scan", "Who", "Reg", "Face", "Nights", "Room", "Pay", "Done", "Cancel"];
+const FORM_SCR = ["Scan", "Who", "Reg", "Face", "Nights", "Room"];
+const onForm = () => FORM_SCR.some(n => !$("s" + n).hidden);
+function show(name) {
+  SCR.forEach(n => $("s" + n).hidden = n !== name);
+  clearTimeout(idle); clearTimeout(back); kbHide(); if (name !== "Scan" && name !== "Face") camClose();
+  if (FORM_SCR.includes(name)) armIdle();
+  if (name === "Home") { hush(); if (LANG !== "uz") { LANG = "uz"; applyLang(); } LIV = null; WHO = null; SAMPLES = []; TABLE = null; G = {}; nights = 0; Q = null; sess = null; ["rName", "rSur", "rPhone", "rBirth"].forEach(id => $(id).value = ""); ["whoErr", "regErr", "nErr", "pErr"].forEach(id => $(id).textContent = ""); }
+  if (name === "Reg") setTimeout(() => { if (!$("sReg").contains(document.activeElement)) $("rName").focus(); }, 50);
+}
+// Ro'yxat va tunlar ekranida 90 soniya hech narsa bosilmasa — bosh sahifaga (pul hali kiritilmagan)
+function armIdle() { clearTimeout(idle); idle = setTimeout(() => show("Home"), 90000); }
+document.addEventListener("pointerdown", () => { if (onForm()) armIdle(); });
+document.addEventListener("input", () => { if (onForm()) armIdle(); });
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if (!b) return;
+  const g = b.dataset.go;
+  show(g === "home" ? "Home" : g === "reg" ? "Reg" : g === "nights" ? "Nights" : g === "nback" ? (G.face || G.known || G.mode === "ext" ? "Who" : "Reg") : "Nights");
+});
+
+/** Tugmalar: 1–5 tun va narxi (serverdan, mehmonning depoziti / saqlangan kunlari / qarzi bilan). */
+function drawNightBtns() {
+  if (!TABLE) { $("nightBtns").innerHTML = ""; return; }
+  $("nightBtns").innerHTML = TABLE.map(x => `<button type="button" data-n="${x.n}" aria-pressed="${x.n === nights}">${X(x.n + " kun", nightsW(x.n))}<small>${x.cost ? fmt(x.cost) : X("bepul", "бесплатно")}</small></button>`).join("");
+}
+
+async function boot() {
+  if (!tokGet()) return show("Login");
+  try { K = await api("kiosk_info"); }
+  catch (e) { if (e.message !== "auth") { $("lgErr").textContent = e.message; tokSet(""); show("Login"); } return; }
+  $("testBox").hidden = !K.test;
+  $("testBills").innerHTML = [5000, 10000, 20000, 50000, 100000, 200000].map(a => `<button type="button" data-bill="${a}">${fmt(a)}</button>`).join("");
+  applyLang();
+  // oldingi seans tugamagan bo'lsa (masalan sahifa qayta yuklandi) — to'lov ekraniga qaytish
+  try { const st = await api("kiosk_status", {}); if (st.sess) { sess = st.sess; enterPay(); if (K.face) camStart(); return; } } catch (e) {}
+  show("Home"); sayWarm();
+  if (K.face) camStart();
+}
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("lgErr").textContent = "";
+  try { const r = await api("login", {login: $("lgL").value, pin: $("lgP").value}); if (r.me.role !== "kiosk") { $("lgErr").textContent = "Bu login kiosk uchun emas. Direktor «Kiosk» rolida foydalanuvchi yaratishi kerak"; return; } tokSet(r.token); $("lgP").value = ""; boot(); }
+  catch (x) { $("lgErr").textContent = x.message; }
+});
+
+/* ---------- 1. bitta tugma: kamera qidiradi → tanisa «Men / Men emas», tanimasa — ro'yxatdan o'tish ---------- */
+$("go").addEventListener("click", () => {
+  if (!K.face) return newGuest();
+  if (!camInit) camStart();
+  tries = 0; scanT = 0; run = []; const id = ++scanId;
+  if (ready && !synced) faceSync().then(memSay);
+  show("Scan"); memSay();
+  // jonli kamera har safar qaytadan sinaladi; mehmon hech qachon suratga olish tugmasini bosmaydi
+  camOpen(() => newGuest(X("Kamera ochilmadi. Ma’lumotlaringizni yozing.", "Камера не открылась. Введите данные.")));
+  // kamera qotib qolsa ham mehmon kutib qolmaydi
+  setTimeout(() => { if (id === scanId && !$("sScan").hidden) newGuest(X("Sizni tanimadim. Ro‘yxatdan o‘ting.", "Я вас не узнала. Зарегистрируйтесь.")); }, ready ? 20000 : 35000);
+});
+/** Xotirada nechta mehmon borligi — tanimasa, sababi shu yerdan ko'rinadi. */
+function memSay() { $("camMem").textContent = ready && synced ? X(`Xotirada: ${faces.length} mehmon`, `В памяти: ${faces.length}`) : ""; }
+$("scanSkip").addEventListener("click", () => newGuest());
+/** Tanildi (yuz) yoki shu telefon bilan hozir yashayapti: tasdiqlash ekrani. */
+function showWho(w) {
+  WHO = w; $("whoErr").textContent = "";
+  $("whoTop").textContent = X("Siz shumisiz?", "Это вы?");
+  $("whoHi").textContent = X("Assalomu alaykum, " + w.name + "!", "Здравствуйте, " + w.name + "!");
+  const sp = w.name.indexOf(" "), row = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
+  $("whoF").innerHTML = row(X("Ism", "Имя"), sp > 0 ? w.name.slice(0, sp) : w.name) + row(X("Familiya", "Фамилия"), sp > 0 ? w.name.slice(sp + 1) : "") +
+    row(X("Tug‘ilgan sana", "Дата рождения"), w.birth) + row(X("Telefon", "Телефон"), w.tel);
+  $("whoX").textContent = w.living ? X(`Hozir yashayapsiz: xona ${w.living.room} · ${w.living.bed}-joy, ${ddmm(w.living.until)} soat 11:00 gacha`, `Вы сейчас проживаете: комната ${w.living.room} · место ${w.living.bed}, до 11:00 ${ddmm(w.living.until)}`) : "";
+  show("Who"); speak("Assalomu alaykum, " + w.name.replace(/ \S\.$/, "") + "! Siz shumisiz?", "Здравствуйте, " + w.name.replace(/ \S\.$/, "") + "! Это вы?", true);
+}
+$("whoYes").addEventListener("click", () => {
+  if (!WHO) return;
+  if (WHO.debt && !WHO.living) { $("whoErr").textContent = X("Avvalgi qarzingiz bor. Kassirga murojaat qiling.", "У вас есть прежний долг. Обратитесь к кассиру."); return; }
+  LIV = WHO.living;
+  G = WHO.face ? {face: WHO.face} : {phone: WHO.phone};
+  if (LIV) G.mode = "ext"; else if (!WHO.face) G.known = true;
+  toNights();
+});
+$("whoNo").addEventListener("click", () => newGuest());
+/** Yangi mehmon ro'yxati. */
+function newGuest(msg) {
+  scanId++; phLast = ""; WHO = null; LIV = null; G = {}; SAMPLES = [];
+  ["rPhone", "rName", "rSur", "rBirth"].forEach(id => $(id).value = ""); $("regErr").textContent = "";
+  $("regMsg").textContent = msg || ""; $("regMsg").hidden = !msg;
+  show("Reg");
+  speak("Assalomu alaykum, xush kelibsiz! Keling, sizni ro‘yxatdan o‘tkazamiz. Ism va familiyangizni yozing.", "Здравствуйте, добро пожаловать! Давайте вас зарегистрируем. Введите имя и фамилию.");
+}
+async function toNights(note) {
+  nights = 0; Q = null; TABLE = null; $("nErr").textContent = note || ""; $("quote").textContent = T("q_pick"); $("startBtn").disabled = true; $("startBtn").textContent = T("start_pay");
+  $("sNights").querySelector(".top b").textContent = G.mode === "ext" ? X("Necha kunga uzaytirasiz?", "На сколько дней продлить?") : X("Necha kunga keldingiz?", "На сколько дней вы приехали?");
+  G.mode === "ext" ? speak("Yaxshi. Necha kunga uzaytiramiz?", "Хорошо. На сколько дней продлить?") : speak("Juda yaxshi. Necha kunga keldingiz?", "Очень хорошо. На сколько дней вы приехали?");
+  const liv = G.mode === "ext" && LIV ? X(`Xona ${LIV.room} · ${LIV.bed}-joy, to‘langan muddat ${ddmm(LIV.until)} soat 11:00 gacha. `, `Комната ${LIV.room} · место ${LIV.bed}, оплачено до 11:00 ${ddmm(LIV.until)}. `) : "";
+  $("nHead").textContent = ""; drawNightBtns(); show("Nights");
+  if (busy) return; busy = true;
+  try {
+    const q = await withSpin(() => api("kiosk_quote", Object.assign({nights: 1}, G)));
+    TABLE = q.table; drawNightBtns();
+    $("nHead").textContent = liv + (q.debt ? X(`Narxlarga avvalgi qarzingiz ${fmt(q.debt)} so‘m qo‘shilgan — u birinchi navbatda yopiladi.`, `В цены включён ваш прежний долг ${fmt(q.debt)} сум — сначала закроется он.`) : X("Narxlar so‘mda. Kam pul kiritsangiz — pulingizga yetadigan kunga " + (G.mode === "ext" ? "uzaytiriladi." : "joylashasiz."), "Цены в сумах. Если внесёте меньше — " + (G.mode === "ext" ? "продлим" : "заселим") + " на столько дней, на сколько хватит."));
+  } catch (e) { if (e.message !== "auth") $("nErr").textContent = trErr(e.message); }
+  finally { busy = false; }
+}
+/* ---------- 1b. ro'yxat ---------- */
+let phLast = "";
+async function phoneCheck(ph) {          // hozir yashayotgan mehmon telefonidan topiladi — uzaytirish taklif qilinadi
+  const q = await api("kiosk_lookup", {phone: "+998" + ph});
+  if ($("sReg").hidden || $("rPhone").value !== ph) return true;
+  if (q.living) { showWho({phone: "+998" + ph, name: q.living.mask, living: q.living}); return true; }
+  if (q.debt) { $("regErr").textContent = X("Avvalgi qarzingiz bor. Kassirga murojaat qiling.", "У вас есть прежний долг. Обратитесь к кассиру."); return true; }
+  return false;
+}
+$("rPhone").addEventListener("input", e => {
+  const v = e.target.value = e.target.value.replace(/\D/g, "").slice(0, 9);
+  $("regErr").textContent = "";
+  if (v.length === 9 && v !== phLast) phoneCheck(v).then(stop => { if (!stop && document.activeElement === $("rPhone")) $("rBirth").focus(); }).catch(() => {});
+  phLast = v;
+});
+$("rBirth").addEventListener("input", e => {
+  const v = e.target.value.replace(/\D/g, "").slice(0, 8);
+  e.target.value = v.slice(0, 2) + (v.length > 2 ? "." + v.slice(2, 4) : "") + (v.length > 4 ? "." + v.slice(4) : "");
+  if (v.length === 8) setTimeout(() => e.target.blur(), 0);
+});
+$("regForm").addEventListener("submit", async e => {
+  e.preventDefault(); const er = $("regErr"); er.textContent = "";
+  const cl = id => $(id).value.replace(/\s+/g, " ").trim(), ph = $("rPhone").value, [d, m, y] = [...$("rBirth").value.split("."), "", "", ""];
+  if (ph.length !== 9) { er.textContent = T("e_phone"); return $("rPhone").focus(); }
+  if (cl("rName").length < 2) { er.textContent = X("Ismingizni yozing", "Введите имя"); return $("rName").focus(); }
+  if (cl("rSur").length < 2) { er.textContent = X("Familiyangizni yozing", "Введите фамилию"); return $("rSur").focus(); }
+  const bd = new Date(+y, +m - 1, +d);
+  if (y.length !== 4 || +y < 1900 || bd.getDate() !== +d || bd.getMonth() + 1 !== +m || bd > new Date()) { er.textContent = X("Tug‘ilgan kun, oy, yilni to‘g‘ri yozing. Masalan: 05.03.1990", "Введите правильную дату рождения. Например: 05.03.1990"); return $("rBirth").focus(); }
+  if (busy) return; busy = true;
+  try { if (await withSpin(() => phoneCheck(ph))) return; }
+  catch (x) { if (x.message !== "auth") er.textContent = trErr(x.message); return; }
+  finally { busy = false; }
+  G = {guest: cl("rName") + " " + cl("rSur"), phone: "+998" + ph, birth: d + "." + m + "." + y};
+  const ad = new Date(); ad.setFullYear(ad.getFullYear() - 18);
+  bd > ad ? toNights(X("18 yoshga to‘lmagan mehmonlar suratga olinmaydi.", "Гостей младше 18 лет не фотографируем.")) : askFace();       // 18 yoshga to'lmaganlarning yuzi saqlanmaydi
+});
+
+/* ---------- 2. kechalar va narx ---------- */
+let qSeq = 0;
+async function quote(n) {
+  nights = n; Q = null; $("startBtn").disabled = true; $("nErr").textContent = "";
+  document.querySelectorAll("#nightBtns button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === n)));
+  if (!(n >= 1 && n <= 365)) { $("quote").textContent = T("q_pick"); return; }
+  $("quote").textContent = T("q_calc");
+  const my = ++qSeq;
+  try {
+    const q = await api("kiosk_quote", Object.assign({nights: n}, G)); if (my !== qSeq) return; Q = q;
+    const s = T("sum"), out = [`<div class="ln"><span>${nightsW(n)} · ${esc(tarifName(q.label))}</span><span>${fmt(q.price)}</span></div>`];
+    if (q.free) out.push(`<div class="ln"><span>${T("q_free")}</span><span>${T("q_days", {n: q.free})}</span></div>`);
+    if (q.deposit) out.push(`<div class="ln"><span>${T("q_dep")}</span><span>−${fmt(q.deposit)}</span></div>`);
+    if (q.debt) out.push(`<div class="ln debt"><span>${X("Avvalgi qarzingiz (avval yopiladi)", "Прежний долг (закроется первым)")}</span><span>+${fmt(q.debt)}</span></div>`);
+    out.push(`<div class="mut" style="font-size:18px">${T("q_until", {d: ddmm(q.until)})}</div>`);
+    out.push(`<div class="tot">${q.total ? fmt(q.total) + " " + s : T("q_zero")}</div>`);
+    $("quote").innerHTML = out.join("");
+    $("startBtn").disabled = false;
+    $("startBtn").textContent = q.total ? T("start_pay") : q.mode === "ext" ? X("Uzaytirish", "Продлить") : T("start_free");
+  } catch (e) { if (my === qSeq && e.message !== "auth") { $("quote").textContent = ""; $("nErr").textContent = trErr(e.message); } }
+}
+$("nightBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; quote(+b.dataset.n); });
+$("startBtn").addEventListener("click", async () => {
+  if (!Q || busy) return;
+  if (G.mode !== "ext") return toRoom();
+  busy = true; $("nErr").textContent = "";
+  try {
+    const r = await withSpin(() => api("kiosk_start", Object.assign({nights}, G)));
+    if (r.done) return showDone(r.done);
+    sess = r.sess; enterPay();
+  } catch (e) { if (e.message !== "auth") $("nErr").textContent = trErr(e.message); }
+  finally { busy = false; }
+});
+
+/* ---------- 2b. joy tanlash: qavat → sxema ---------- */
+async function loadBeds() {
+  BEDS = await withSpin(() => api("kiosk_beds", {}));
+  if (FLOOR !== null && !BEDS.floors.some(f => f.floor === FLOOR && f.free)) { FLOOR = null; }
+  if (PICK && !bedFree(PICK.room, PICK.bed)) PICK = null;
+  drawRoom();
+}
+function bedFree(room, bed) { for (const f of BEDS.floors) for (const r of f.rooms) if (r.no === room) return !!r.beds[bed - 1]; return false; }
+async function toRoom() {
+  BEDS = null; FLOOR = null; PICK = null; $("rErr").textContent = ""; $("map").innerHTML = ""; $("floorBtns").innerHTML = ""; $("rHint").textContent = ""; drawPick(); show("Room");
+  speak("Qaysi qavatda turishni xohlaysiz?", "На каком этаже хотите жить?");
+  busy = true;
+  try { await loadBeds(); } catch (e) { if (e.message !== "auth") $("rErr").textContent = trErr(e.message); }
+  finally { busy = false; }
+}
+/** Faqat bo'sh joyi bor xonalar chiqadi. Xona bosilsa birinchi bo'sh joy tanlanadi, pastda uni almashtirish mumkin. */
+function drawRoom() {
+  const F = BEDS ? BEDS.floors : [], open = F.filter(f => f.free);
+  if (F.length && !open.length) $("rErr").textContent = X("Bo‘sh joy yo‘q. Kassirga murojaat qiling.", "Свободных мест нет. Обратитесь к кассиру.");
+  if (FLOOR === null && open.length === 1) FLOOR = open[0].floor;
+  $("floorBtns").innerHTML = F.map(f => `<button type="button" data-fl="${f.floor}" aria-pressed="${f.floor === FLOOR}" ${f.free ? "" : "disabled"}>${X(f.floor + "-qavat", f.floor + " этаж")}<small>${f.free ? X(f.free + " bo‘sh joy", "свободно: " + f.free) : X("bo‘sh joy yo‘q", "мест нет")}</small></button>`).join("");
+  const fl = F.find(f => f.floor === FLOOR);
+  $("rHint").textContent = fl ? X("Xonani tanlang. To‘lgan xonalar ko‘rsatilmaydi.", "Выберите комнату. Заполненные не показаны.") : X("Qavatni tanlang.", "Выберите этаж.");
+  const free = fl ? fl.rooms.map(r => [r, r.beds.filter(Boolean).length]).filter(x => x[1]) : [], per = innerWidth > 600 ? 15 : 9, pages = Math.ceil(free.length / per);
+  RP = Math.max(0, Math.min(RP, pages - 1));
+  $("map").innerHTML = free.slice(RP * per, RP * per + per).map(([r, n]) =>
+    `<button type="button" data-rm="${esc(r.no)}" aria-pressed="${!!PICK && PICK.room === r.no}">${esc(r.no)}<small>${X(n + " bo‘sh joy", "мест: " + n)}</small></button>`).join("");
+  $("pg").hidden = pages < 2;
+  $("pg").innerHTML = pages < 2 ? "" : `<button type="button" data-pg="-1" ${RP ? "" : "disabled"}>‹ ${X("Oldingi", "Назад")}</button><span>${RP + 1} / ${pages}</span><button type="button" data-pg="1" ${RP < pages - 1 ? "" : "disabled"}>${X("Keyingi", "Далее")} ›</button>`;
+  drawPick(fl);
+}
+function drawPick(fl) {
+  const b = $("pickBtn"), r = PICK && fl && fl.rooms.find(x => x.no === PICK.room); b.disabled = !PICK;
+  $("beds").hidden = !r;
+  $("beds").innerHTML = r ? `<span>${X("Joy", "Место")}:</span>` + r.beds.map((v, i) => v ? `<button type="button" data-bd="${i + 1}" aria-pressed="${PICK.bed === i + 1}">${i + 1}</button>` : "").join("") : "";
+  b.textContent = PICK ? X(`Xona ${PICK.room} · ${PICK.bed}-joy — to‘lovga o‘tish`, `Комната ${PICK.room} · место ${PICK.bed} — к оплате`) : FLOOR === null ? X("Qavatni tanlang", "Выберите этаж") : X("Xonani tanlang", "Выберите комнату");
+}
+$("floorBtns").addEventListener("click", e => { const b = e.target.closest("button[data-fl]"); if (!b || b.disabled) return; FLOOR = +b.dataset.fl; PICK = null; RP = 0; $("rErr").textContent = ""; drawRoom(); speak("Endi xonani tanlang.", "Теперь выберите комнату."); });
+$("pg").addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if (!b || b.disabled) return; RP += +b.dataset.pg; drawRoom(); });
+$("map").addEventListener("click", e => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  const r = BEDS.floors.find(f => f.floor === FLOOR).rooms.find(x => x.no === b.dataset.rm);
+  PICK = {room: r.no, bed: r.beds.indexOf(1) + 1}; $("rErr").textContent = ""; drawRoom();
+});
+$("beds").addEventListener("click", e => { const b = e.target.closest("[data-bd]"); if (!b || !PICK) return; PICK.bed = +b.dataset.bd; drawRoom(); });
+$("pickBtn").addEventListener("click", async () => {
+  if (!PICK || busy) return; busy = true; $("rErr").textContent = "";
+  try {
+    const r = await withSpin(() => api("kiosk_start", Object.assign({nights, room: PICK.room, bed: PICK.bed}, G)));
+    if (r.done) return showDone(r.done);
+    sess = r.sess; enterPay();
+  } catch (e) {
+    if (e.message === "auth") return;
+    $("rErr").textContent = trErr(e.message);
+    if (/band bo‘ldi|kioskda yo‘q/.test(e.message)) { PICK = null; try { await loadBeds(); } catch (x) {} }
+  } finally { busy = false; }
+});
+
+/* ---------- 3. to'lov ---------- */
+function enterPay() {
+  const again = !$("sPay").hidden;
+  show("Pay"); $("pErr").textContent = "";
+  if (!again) speak(`To‘lov ${Math.round(sess.left)} so‘m. Pullarni bittadan kiriting.`, `К оплате ${Math.round(sess.left)} сум. Вставляйте купюры по одной.`);
+  deadline = Date.now() + sess.sec * 1000;
+  drawPay();
+  clearInterval(poll); poll = setInterval(pollStatus, 2000);
+  clearInterval(tick); tick = setInterval(drawTimer, 500);
+}
+function stopPay() { clearInterval(poll); clearInterval(tick); poll = tick = null; }
+function drawPay() {
+  const ext = sess.kind === "ext";
+  $("payHold").innerHTML = ext ? `${esc(sess.guest)} · ${X("uzaytirish", "продление")}: <span style="color:var(--cot)">${X(`xona ${esc(sess.room)}, ${sess.bed}-joy`, `комната ${esc(sess.room)}, место ${sess.bed}`)}</span>` : T("p_hold", {g: esc(sess.guest), r: esc(sess.room), b: sess.bed});
+  $("pTotal").textContent = fmt(sess.total); $("pPaid").textContent = fmt(sess.paid); const extra = Math.max(0, sess.paid - sess.total);
+  $("pLeftL").textContent = extra ? X("Ortiqcha", "Сверх суммы") : T("p_left"); $("pLeft").textContent = fmt(extra || sess.left);
+  const c = $("pCover");
+  c.classList.toggle("wait", !sess.cover);
+  c.textContent = sess.cover ? X(`Bu pulga ${sess.cover} kun yetadi — ${ddmm(sess.cover_until)} soat 11:00 gacha`, `Хватает на ${nightsW(sess.cover)} — до 11:00 ${ddmm(sess.cover_until)}`)
+    : sess.paid ? (ext && sess.debt ? X(`Avval qarz yopilmoqda: ${fmt(Math.min(sess.paid, sess.debt))} / ${fmt(sess.debt)}. 1 kunga yana ${fmt(sess.min - sess.paid)} so‘m kerak`, `Сначала закрывается долг: ${fmt(Math.min(sess.paid, sess.debt))} / ${fmt(sess.debt)}. На 1 день нужно ещё ${fmt(sess.min - sess.paid)} сум`)
+      : X(`1 kunga yana ${fmt(sess.min - sess.paid)} so‘m kerak`, `На 1 день нужно ещё ${fmt(sess.min - sess.paid)} сум`)) : X(`1 kun — ${fmt(sess.min)} so‘m`, `1 день — ${fmt(sess.min)} сум`);
+  // tugmalar: pul yetadigan kun; ko'proq kunga yetsa — ikkalasi ham (ko'proq kun yoki tanlangani + ortig'i)
+  const f = $("finishRow"), sm = T("sum"), opt = (n, cost, line) => { const o = sess.paid - cost, w = ext ? X("uzaytirish", "продлить") : X("joylashish", "заселиться");
+    return `<button class="big${line ? " line" : ""}" data-fin="${n}">${X("To‘lash — " + n + " kunga " + w, "Оплатить — " + nightsW(n) + ": " + w)}${o > 0 ? `<small>${X("ortig‘i", "сверх")} ${fmt(o)} ${sm}</small>` : ""}</button>`; };
+  // pul hali yetmasa ham tugma ko'rinib turadi (kulrang), bosilsa qancha pul kerakligini aytadi
+  f.innerHTML = !(sess.cover >= 1 || (ext && sess.paid > 0)) ? `<button class="big off" data-need="1">${X("To‘lash", "Оплатить")}<small>${X("avval pul kiriting", "сначала внесите деньги")}</small></button>` : !sess.cover ? `<button class="big" data-fin="0">${X("Pulni qarzga yozish (muddat uzaymaydi)", "Внести в счёт долга (срок не продлится)")}</button>`
+    : opt(sess.cover, sess.cover_cost) + (sess.cover > sess.nights ? opt(sess.nights, sess.total, true) : "");
+  $("cancelBtn").textContent = !sess.paid ? T("p_cancel") : ext ? X(`Bekor qilish (${fmt(sess.paid)} so‘m hisobingizga yoziladi)`, `Отменить (${fmt(sess.paid)} сум зачислим на ваш счёт)`) : T("p_cancel_dep", {x: fmt(sess.paid)});
+  drawTimer();
+}
+function paidSay(was) { if (was < sess.total && sess.paid >= sess.total) speak("To‘lov yetarli. Davom etish uchun yashil tugmani bosing.", "Суммы достаточно. Нажмите зелёную кнопку, чтобы продолжить."); }
+function drawTimer() {
+  const s = Math.max(0, Math.round((deadline - Date.now()) / 1000)), t = $("timer");
+  t.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); t.classList.toggle("low", s < 60);
+  if (s <= 0 && poll && !busy) { stopPay(); doTimeout(); }
+}
+async function pollStatus() {
+  if (busy || !sess) return;
+  try {
+    const r = await api("kiosk_status", {sid: sess.id});
+    if (r.done) { stopPay(); return showDone(r.done); }
+    if (r.cancel) { stopPay(); return showCancel(r.cancel); }
+    if (r.gone) { stopPay(); return show("Home"); }
+    const was = sess.paid; sess = r.sess; deadline = Date.now() + sess.sec * 1000; if (sess.paid !== was) { $("pErr").textContent = ""; drawPay(); paidSay(was); }
+  } catch (e) {}
+}
+$("testBills").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || busy || !sess) return; busy = true; $("pErr").textContent = "";
+  try {
+    const r = await api("kiosk_bill", {sid: sess.id, amount: +b.dataset.bill, bill_id: "t" + Date.now() + Math.random().toString(36).slice(2, 6)});
+    if (r.done) { stopPay(); return showDone(r.done); }
+    if (r.sess) { const was = sess.paid; sess = r.sess; deadline = Date.now() + sess.sec * 1000; drawPay(); paidSay(was); }
+  } catch (x) { if (x.message !== "auth") $("pErr").textContent = trErr(x.message); }
+  finally { busy = false; }
+});
+$("finishRow").addEventListener("click", async e => {
+  if (e.target.closest("[data-need]") && sess && !busy) {
+    const m = Math.round(sess.min - sess.paid);
+    $("pErr").textContent = X(`Avval pul kiriting: 1 kunga yana ${fmt(m)} so‘m kerak`, `Сначала внесите деньги: на 1 день нужно ещё ${fmt(m)} сум`);
+    return speak(`Avval pul kiriting. Bir kunga yana ${m} so‘m kerak.`, `Сначала внесите деньги. На один день нужно ещё ${m} сум.`);
+  }
+  const b = e.target.closest("[data-fin]"); if (!b || busy || !sess) return; busy = true; $("pErr").textContent = "";
+  try { const r = await withSpin(() => api("kiosk_finish", {sid: sess.id, nights: +b.dataset.fin})); stopPay(); if (r.done) showDone(r.done); else if (r.cancel) showCancel(r.cancel); }
+  catch (e) { if (e.message !== "auth") $("pErr").textContent = trErr(e.message); }
+  finally { busy = false; }
+});
+/** Vaqt tugadi: server hal qiladi — 1 tunga yetadigan pul bo'lsa joylashtiradi (uzaytiradi), bo'lmasa yopadi. */
+async function doTimeout() {
+  if (!sess) return show("Home");
+  busy = true;
+  try { const r = await withSpin(() => api("kiosk_timeout", {sid: sess.id})); r.done ? showDone(r.done) : r.cancel ? showCancel(r.cancel) : show("Home"); }
+  catch (e) { if (e.message !== "auth") { $("pErr").textContent = trErr(e.message); enterPay(); } }
+  finally { busy = false; }
+}
+$("cancelBtn").addEventListener("click", () => {
+  $("askX").textContent = !(sess && sess.paid) ? (sess && sess.kind === "ext" ? X("Muddat uzaytirilmaydi.", "Срок не будет продлён.") : T("a_free"))
+    : sess.kind === "ext" ? X(`Kiritilgan ${fmt(sess.paid)} so‘m hisobingizga yoziladi (avval qarzga), muddat uzaytirilmaydi.`, `Внесённые ${fmt(sess.paid)} сум зачислим на ваш счёт (сначала в долг), срок не продлится.`) : T("a_dep", {x: fmt(sess.paid)});
+  $("ask").hidden = false;
+});
+$("askNo").addEventListener("click", () => { $("ask").hidden = true; });
+$("askYes").addEventListener("click", () => { $("ask").hidden = true; stopPay(); doCancel("guest"); });
+async function doCancel(reason) {
+  if (!sess) return show("Home");
+  busy = true;
+  try { const r = await withSpin(() => api("kiosk_cancel", {sid: sess.id, reason})); if (r.cancel) showCancel(r.cancel); else { const st = await api("kiosk_status", {sid: sess.id}); st.done ? showDone(st.done) : st.cancel ? showCancel(st.cancel) : show("Home"); } }
+  catch (e) { if (e.message !== "auth") { $("pErr").textContent = trErr(e.message); enterPay(); } }
+  finally { busy = false; }
+}
+
+/* ---------- natija ---------- */
+/** To'lov bekor qilinganda kiritilgan pul: mehmon kassirdan oladimi yoki depozitda qoldiradimi. Tanlamasa (90 s) — depozitda qoladi. */
+let chSid = null;
+function askChoice(sid, amt) {
+  chSid = sid;
+  $("cCh").hidden = !amt; $("cChMsg").hidden = true; $("cOk").hidden = !!amt;
+  if (amt) $("cChQ").textContent = T("c_q", {x: fmt(amt)});
+  clearTimeout(back); back = setTimeout(() => show("Home"), amt ? 90000 : 30000);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-ch]"); if (!b || !chSid || busy) return;
+  const box = "c", mode = b.dataset.ch; busy = true;
+  try {
+    const r = await withSpin(() => api("kiosk_choice", {sid: chSid, mode}));
+    $(box + "Ch").hidden = true; $(box + "Ok").hidden = false;
+    const m = $(box + "ChMsg"); m.hidden = false;
+    m.textContent = r.mode === "cash" ? T("c_cash_ok", {x: fmt(r.amount)}) : T("ch_dep_ok", {x: fmt(r.amount)});
+    chSid = null; clearTimeout(back); back = setTimeout(() => show("Home"), 40000);
+  } catch (x) { if (x.message !== "auth") { $(box + "ChQ").textContent = trErr(x.message); } }
+  finally { busy = false; }
+});
+function showDone(d) {
+  sess = null; show("Done");
+  const s = T("sum");
+  $("dRoom").textContent = T("d_room", {r: d.room, b: d.bed});
+  $("sDone").querySelector(".top b").textContent = d.ext ? X("Muddat uzaytirildi", "Срок продлён") : T("d_title");
+  $("dShow").textContent = d.ext ? (d.nights ? X("Muddatingiz uzaytirildi", "Ваш срок продлён") : X("Pul hisobingizga yozildi", "Деньги зачислены на ваш счёт")) : T("d_show");
+  $("dSub").textContent = d.ext ? X("Kassirga borish shart emas. Kalit o‘zingizda qoladi." + (d.debt ? " Qolgan qarzni kassirga to‘laysiz." : ""), "К кассиру идти не нужно. Ключ остаётся у вас." + (d.debt ? " Остаток долга оплатите кассиру." : "")) : T("d_sub");
+  $("dInfo").innerHTML = `<div class="ln"><span>${d.ext ? (d.nights ? "+" + nightsW(d.nights) : X("Muddat", "Срок")) : nightsW(d.nights)}</span><span>${T("q_until", {d: ddmm(d.until)})}</span></div><div class="ln"><span>${T("d_paid")}</span><span>${fmt(d.paid)} ${s}</span></div>` +
+    (d.debt ? `<div class="ln debt"><span>${T("d_debt")}</span><span>${fmt(d.debt)} ${s}</span></div>` : "");
+  // ortiqcha pul so'ralmaydi: depozitda qoladi, mehmonga faqat aytiladi
+  const extra = d.deposit || 0; chSid = null;
+  $("dChMsg").hidden = !extra; $("dChMsg").textContent = extra ? X(`Ortiqcha ${fmt(extra)} so‘m depozitingizda qoldi`, `Лишние ${fmt(extra)} сум остались на вашем депозите`) : "";
+  clearTimeout(back); back = setTimeout(() => show("Home"), 45000);
+  d.ext ? speak(d.nights ? "Rahmat! Muddatingiz uzaytirildi. Yaxshi dam oling!" : "Rahmat! Pul hisobingizga yozildi.", d.nights ? "Спасибо! Срок продлён. Хорошего отдыха!" : "Спасибо! Деньги зачислены на ваш счёт.")
+    : speak(`Rahmat! Sizning xonangiz ${d.room}, ${d.bed}-joy. Endi kassirga pasportingizni ko‘rsating, u sizga kalit beradi. Yaxshi dam oling!`, `Спасибо! Ваша комната ${d.room}, место ${d.bed}. Покажите паспорт кассиру, он выдаст ключ. Хорошего отдыха!`);
+  $("dFace").hidden = true;
+  if (SAMPLES.length && !d.ext) saveFace(d.sid, SAMPLES);
+  SAMPLES = [];
+}
+function showCancel(c) {
+  sess = null; show("Cancel");
+  $("cTitle").textContent = c.reason === "vaqt tugadi" ? T("c_timeout") : T("c_cancel");
+  $("cText").textContent = c.ext ? (c.paid ? (c.to_debt ? X(`Kiritilgan ${fmt(c.paid)} so‘m hisobingizga yozildi: ${fmt(c.to_debt)} — qarzga.`, `Внесённые ${fmt(c.paid)} сум зачислены на ваш счёт: ${fmt(c.to_debt)} — в долг.`) : "") : X("Muddat uzaytirilmadi. Pul kiritilmagan.", "Срок не продлён. Деньги не вносились."))
+    : c.deposit ? "" : T("c_none");
+  askChoice(c.sid, c.deposit || 0);
+}
+
+/* ---------- ekran klaviaturasi (oddiy klaviatura ulangan bo'lsa, u ham ishlaydi) ---------- */
+const KBF = ["rPhone", "rName", "rSur", "rBirth"], KB_LAT = [[..."qwertyuiop"], [..."asdfghjkl"], [..."zxcvbnm", "o‘", "g‘"]],
+  KB_UZC = [[..."йцукенгшўзхъ"], [..."фқвапролджэ"], [..."ячсмитьбюғҳё"]], KB_RU = [[..."йцукенгшщзхъ"], [..."фывапролджэ"], [..."ячсмитьбюё"]];
+let kbEl = null;
+function kbDraw() {
+  const num = kbEl.id === "rPhone" || kbEl.id === "rBirth", key = (k, t, c) => `<span data-k="${k}" class="${c || ""}">${t}</span>`, row = a => `<div>${a.join("")}</div>`;
+  const nx = key("next", kbEl.id !== "rBirth" ? X("Keyingi", "Далее") : X("Tayyor", "Готово"), "ok2"), del = key("del", "⌫", "w2");
+  $("kb").classList.toggle("num", num);
+  $("kb").innerHTML = num ? ["123", "456", "789"].map(x => row([...x].map(d => key(d, d)))).join("") + row([key("del", "⌫"), key("0", "0"), nx.replace("ok2", "ok2\" style=\"flex-grow:1")])
+    : (kbLat ? KB_LAT : LANG === "ru" ? KB_RU : KB_UZC).map((x, i) => row(x.map(c => key(c, c.toUpperCase())).concat(i === 2 ? [del] : []))).join("")
+      + row([key("alt", kbLat ? "АБВ" : "ABC", "w2"), key("-", "-"), key(" ", X("bo‘sh joy", "пробел"), "w5"), key("’", "’"), nx]);
+}
+function kbShow(el) {
+  kbEl = el; kbDraw(); $("kb").hidden = false;
+  document.documentElement.style.setProperty("--kb", $("kb").offsetHeight + "px");
+  fit();
+}
+function kbHide() { kbEl = null; $("kb").hidden = true; document.documentElement.style.removeProperty("--kb"); fit(); }
+// klaviatura barmoq ko'tarilgandan keyin yopiladi: aks holda bosilayotgan tugma siljib, bosish o'tmay qoladi
+let kbDown = false;
+const kbCheck = () => { if (kbEl && !kbDown && document.activeElement !== kbEl) kbHide(); };
+document.addEventListener("focusin", e => { if (KBF.includes(e.target.id)) kbShow(e.target); });
+document.addEventListener("focusout", () => setTimeout(kbCheck, 0));
+document.addEventListener("pointerdown", () => { kbDown = true; }, true);
+for (const n of ["pointerup", "pointercancel"]) document.addEventListener(n, () => setTimeout(() => { kbDown = false; kbCheck(); }, 60), true);
+$("kb").addEventListener("mousedown", e => e.preventDefault());
+$("kb").addEventListener("pointerdown", e => {
+  e.preventDefault();
+  const t = e.target.closest("[data-k]"), el = kbEl; if (!t || !el) return;
+  const k = t.dataset.k, a = el.selectionStart, b = el.selectionEnd;
+  if (k === "next") { const n = {rName: "rSur", rSur: "rPhone", rPhone: "rBirth"}[el.id]; return n ? $(n).focus() : el.blur(); }
+  if (k === "alt") { kbLat = !kbLat; return kbDraw(); }
+  if (k === "del") { if (a === b && !a) return; el.setRangeText("", a === b ? a - 1 : a, b, "end"); }
+  else {
+    if (el.value.length >= 40) return;
+    const up = !a || /[\s-]/.test(el.value[a - 1]);           // ism bosh harf bilan
+    el.setRangeText(up ? k.charAt(0).toUpperCase() + k.slice(1) : k, a, b, "end");
+  }
+  el.dispatchEvent(new Event("input", {bubbles: true}));
+});
+
+/* ---------- kamera va yuzdan tanish ----------
+ * Solishtirish shu kompyuterda bajariladi. Yuz belgisi (IndexedDB) va surat hech qayerga yuborilmaydi; serverga faqat tasodifiy raqam (fid) boradi.
+ */
+const FA_JS = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js", FA_M = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
+const F_MATCH = 0.45;    // bitta kadr shunchalik o'xshasa — darrov tanidi (kichik — qat'iyroq)
+const F_AVG = 0.52;      // bir necha kadrning o'rtachasi uchun (bitta kadr yorug'lik va burilishdan adashadi, o'rtachasi aniqroq)
+const F_FAR = 0.62;      // o'rtachasi bundan uzoq bo'lsa — bu odam xotirada aniq yo'q
+const F_MARGIN = 0.05;   // ikkinchi odam shuncha yaqin bo'lsa — server hal qiladi
+const F_NEAR = 0.2;      // yuz kadr enining kamida shuncha qismi: faqat kiosk oldida turgan odam
+let ready = false, stream = null, camInit = false, scanT = 0, scanId = 0, faces = [], seen = 0, tries = 0, faceBusy = false;
+const SHOTS = 6;                              // tugma bosilgach avtomatik olinadigan suratlar
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/**
+ * Ovoz: 1) «Sozlamalar»da Azure kaliti bo'lsa — «Madina» server orqali (Android planshet, har qanday brauzer);
+ * 2) bo'lmasa — qurilmadagi o'zbekcha ovoz (kompyuterdagi Microsoft Edge'da Madina bor); 3) u ham bo'lmasa — jim.
+ */
+function pickVoice() {
+  const ru = LANG === "ru", vs = speechSynthesis.getVoices().filter(v => (ru ? /^ru/i : /^uz/i).test(v.lang));
+  const fem = ru ? /Svetlana|Dariya|Irina|Milena|female/i : /Madina|female/i, rank = v => (fem.test(v.name) ? 0 : 2) + (/natural|online/i.test(v.name) ? 0 : 1);
+  return vs.sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+const says = new Map(), player = new Audio(); let saySeq = 0;
+async function sayGet(t, isRu, priv) {
+  const k = (isRu ? "r" : "u") + t; if (says.has(k)) return says.get(k);
+  const p = api("kiosk_say", {t, ru: isRu, priv: !!priv}).then(r => { if (!r.b64) throw new Error("ovoz yo‘q"); return "data:audio/mpeg;base64," + r.b64; });
+  if (!priv) { says.set(k, p); p.catch(() => says.delete(k)); if (says.size > 60) says.delete(says.keys().next().value); }
+  return p;
+}
+const ttsText = t => t.replace(/‘/g, "ʻ").replace(/’/g, "ʼ");
+/** priv — gapda mehmonning ismi bor: hech qayerda saqlanmaydi. */
+async function speak(uz, ru, priv) {
+  const isRu = LANG === "ru", t = isRu ? ru : ttsText(uz); hush(); const my = ++saySeq;
+  if (K && K.tts) {
+    try { const src = await sayGet(t, isRu, priv); if (my !== saySeq) return; player.src = src; await player.play(); return; }
+    catch (e) { if (my !== saySeq) return; console.warn("ovoz: " + e.message); }
+  }
+  try {
+    const v = pickVoice(); if (!v) return;
+    const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = 0.97; speechSynthesis.speak(u);
+  } catch (e) {}
+}
+/** Ko'p ishlatiladigan gaplar oldindan yuklanadi — kechikmasdan gapiradi. */
+async function sayWarm() {
+  if (!K || !K.tts) return;
+  for (const t of ["Assalomu alaykum, xush kelibsiz! Keling, sizni ro‘yxatdan o‘tkazamiz. Ism va familiyangizni yozing.", "Juda yaxshi. Necha kunga keldingiz?", "Yaxshi. Necha kunga uzaytiramiz?",
+    "Keyingi safar sizni o‘zim tanib olishim uchun, suratga tushasizmi?", "Qaysi qavatda turishni xohlaysiz?", "Endi xonani tanlang."]) { try { await sayGet(ttsText(t), false); } catch (e) { return; } }
+}
+const hush = () => { saySeq++; player.pause(); try { speechSynthesis.cancel(); } catch (e) {} };
+const db = () => new Promise((res, rej) => { const r = indexedDB.open("hh_faces", 1); r.onupgradeneeded = () => r.result.createObjectStore("f", {keyPath: "fid"}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function dbDo(mode, fn) { const d = await db(); try { return await new Promise((res, rej) => { const t = d.transaction("f", mode), q = fn(t.objectStore("f")); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); }); } finally { d.close(); } }
+/** Direktor o'chirgan yoki kassir rad etgan yozuvlar shu kompyuterdan ham o'chadi. */
+let synced = false;
+async function faceSync() {
+  if (faceBusy) return; faceBusy = true;
+  try {
+    const all = await dbDo("readonly", s => s.getAll()), ids = new Set((await api("kiosk_face_ids", {})).ids);
+    for (const x of all) if (!ids.has(x.fid)) await dbDo("readwrite", s => s.delete(x.fid));
+    faces = all.filter(x => ids.has(x.fid)); synced = true;
+  } catch (e) {} finally { faceBusy = false; }
+}
+async function saveFace(sid, ds) {
+  try {
+    while (faceBusy) await wait(200);
+    faceBusy = true;
+    const r = await api("kiosk_face_add", {sid, consent: true}), rec = {fid: r.fid, d: ds};
+    await dbDo("readwrite", s => s.put(rec)); faces.push(rec);
+    $("dFace").textContent = X("Yuzingiz eslab qolindi. Endi sizni o‘zim taniyman.", "Я вас запомнила. Теперь узнаю вас сама."); $("dFace").hidden = false;
+  } catch (e) {} finally { faceBusy = false; }
+}
+async function camStart() {
+  if (camInit) return; camInit = true;
+  try { speechSynthesis.getVoices(); } catch (e) {}
+  $("camSt").textContent = X("Kamera tayyorlanmoqda…", "Камера включается…");
+  try {
+    if (!window.faceapi) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = FA_JS; s.onload = res; s.onerror = () => rej(new Error("kutubxona yuklanmadi")); document.head.append(s); });
+    await Promise.all([faceapi.nets.tinyFaceDetector, faceapi.nets.faceLandmark68Net, faceapi.nets.faceRecognitionNet].map(n => n.loadFromUri(FA_M)));
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+    { const c = document.createElement("canvas"); c.width = 320; c.height = 240; c.getContext("2d").fillRect(0, 0, 320, 240); await descr(c); }   // birinchi hisob sekin — oldindan
+    for (let i = 0; i < 3 && !synced; i++) { if (i) await wait(1500); await faceSync(); }
+    setInterval(() => { if (!$("sHome").hidden) faceSync(); }, 600000);
+  } catch (e) { console.error(e); camInit = false; if (!$("sScan").hidden) newGuest(); setTimeout(() => { if (K && K.face) camStart(); }, 300000); return; }
+  ready = true; memSay(); if (stream) camSay(); camLoop();
+}
+/** Kamera tugma bosilganda yoqiladi, mehmon tanilgach yoki ekran almashgach o'chadi. */
+const getCam = c => { let m; try { m = parent.navigator.mediaDevices; } catch (e) {} return (m || navigator.mediaDevices).getUserMedia(c); };
+async function camOpen(fail) {
+  if (stream) return;
+  const id = scanId, scr = () => id === scanId && (!$("sScan").hidden || !$("sFace").hidden);
+  $("camSt").textContent = X("Kamera yoqilmoqda…", "Камера включается…");
+  try {
+    const st = await getCam({video: {width: {ideal: 640}, height: {ideal: 480}, facingMode: "user"}, audio: false})
+      .catch(async e => { if (e.name === "NotAllowedError" || e.name === "NotFoundError") throw e; await wait(700); return getCam({video: true, audio: false}); });   // kamera band yoki sozlama mos kelmasa — yana bir marta
+    if (stream || !scr()) return st.getTracks().forEach(t => t.stop());
+    stream = st;
+    for (const v of ["cam", "cam2"]) { $(v).srcObject = st; $(v).play().catch(() => {}); }
+    if (ready) camSay();
+  } catch (e) {
+    console.warn("kamera: " + e.name);
+    if (scr()) fail();
+  }
+}
+function camClose() { if (!stream) return; stream.getTracks().forEach(t => t.stop()); stream = null; for (const v of ["cam", "cam2"]) $(v).srcObject = null; }
+const camSay = t => { $("camSt").textContent = t || X("Kameraga qarang", "Посмотрите в камеру"); };
+// kichik model ba'zi yuzlarni bitta o'lchamda ko'rmay qoladi — bir necha o'lchamda qidiriladi
+const fOpt = z => new faceapi.TinyFaceDetectorOptions({inputSize: z, scoreThreshold: 0.4});
+async function boxes(src) { for (const z of [320, 224]) { const a = await faceapi.detectAllFaces(src, fOpt(z)); if (a.length) return a; } return []; }
+/** Kadrdagi yagona yaqin yuz: belgisi va sifati (aniqlik, kattalik, to'g'ri qaragani, tiniqlik). */
+async function look(src) {
+  const w = src.videoWidth || src.width;
+  for (const z of [416, 320, 224]) {
+    const n = (await faceapi.detectAllFaces(src, fOpt(z)).withFaceLandmarks().withFaceDescriptors()).filter(x => x.detection.box.width >= w * F_NEAR);
+    if (n.length) return n.length === 1 ? {d: Array.from(n[0].descriptor), q: quality(src, n[0], w)} : null;
+  }
+  return null;
+}
+async function descr(src) { const a = await look(src); return a && a.d; }
+function quality(src, a, w) {
+  const b = a.detection.box, p = a.landmarks.positions, l = p[36].x, r = p[45].x, front = 1 - Math.min(1, Math.abs((p[30].x - l) - (r - p[30].x)) / Math.max(1, r - l));
+  const c = document.createElement("canvas"); c.width = c.height = 64; let sharp = 0;
+  try {
+    const k = c.getContext("2d", {willReadFrequently: true}); k.drawImage(src, b.x, b.y, b.width, b.height, 0, 0, 64, 64);
+    const g = k.getImageData(0, 0, 64, 64).data; for (let i = 0; i < g.length - 260; i += 4) sharp += Math.abs(g[i] - g[i + 4]) + Math.abs(g[i] - g[i + 256]);
+    sharp = Math.min(1, sharp / 4096 / 16);
+  } catch (e) {}
+  return a.detection.score * .3 + front * .35 + Math.min(1, b.width / w / .4) * .15 + sharp * .2;
+}
+function candidates(d, lim = F_MATCH) {
+  const a = faces.map(f => ({fid: f.fid, x: Math.min(...f.d.map(v => faceapi.euclideanDistance(d, v)))})).sort((p, q) => p.x - q.x);
+  return a.length && a[0].x <= lim ? a.filter(p => p.x <= a[0].x + F_MARGIN).slice(0, 5).map(p => p.fid) : [];
+}
+let run = [];                                // shu mehmonning ketma-ket kadrlari
+const nearest = d => Math.min(9, ...faces.flatMap(f => f.d.map(v => faceapi.euclideanDistance(d, v))));
+/** Yangi kadr: aniq o'xshasa — darrov; bo'lmasa kadrlar o'rtachasi bilan qidiradi. Taslim bo'lish: aniq notanish (4 kadr) yoki 8 kadr va 7 soniya. */
+async function scanFrame(d) {
+  run.push(d); if (run.length > 8) run.shift(); tries++;
+  const avg = d.map((_, i) => run.reduce((s, x) => s + x[i], 0) / run.length);
+  let fids = candidates(d); if (!fids.length && run.length >= 3) fids = candidates(avg, F_AVG);
+  await tryKnow(fids, tries >= 4 && nearest(avg) > F_FAR || tries >= 8 && Date.now() - scanT > 7000);
+}
+async function camLoop() {
+  for (;;) {
+    await wait(!$("sScan").hidden || !$("sFace").hidden ? 80 : 400);
+    const home = !$("sScan").hidden, enr = !$("sFace").hidden && !$("fcCam").hidden, v = $("cam");
+    if (!stream || document.hidden || (!home && !enr) || v.readyState < 2) { seen = 0; run = []; continue; }
+    try {
+      if (v.paused) v.play().catch(() => {}); if (enr && $("cam2").paused) $("cam2").play().catch(() => {});
+      if (home) { if (!scanT) scanT = Date.now(); if (Date.now() - scanT > 12000) { newGuest(X("Sizni tanimadim. Ro‘yxatdan o‘ting.", "Я вас не узнала. Зарегистрируйтесь.")); continue; } }
+      const near = (await boxes(v)).filter(b => b.box.width >= v.videoWidth * F_NEAR);
+      if (!near.length) { seen = 0; run = []; if (enr) $("fcSt").textContent = X("Kameraga yaqinroq qarang", "Подойдите ближе к камере"); continue; }
+      if (near.length > 1) { seen = 0; run = []; if (home) camSay(X("Kamera oldida faqat o‘zingiz turing", "Перед камерой должен быть один человек")); if (enr) $("fcSt").textContent = X("Kamera oldida faqat o‘zingiz turing", "Перед камерой должен быть один человек"); continue; }
+      if (enr) { const a = await look(v); if (a) await enroll(a); continue; }
+      camSay(X("Qidiryapman…", "Ищу…"));
+      const d = await descr(v); if (d) await scanFrame(d);
+    } catch (e) { console.error(e); await wait(2000); }
+  }
+}
+/** Xotiradan qidirish. Topilmasa (last — oxirgi urinish) — ro'yxatdan o'tish. */
+async function tryKnow(fids, last) {
+  const id = scanId; let r = null;
+  if (fids.length) r = await api("kiosk_face", {fids});
+  if (id !== scanId || $("sScan").hidden) return;
+  if (r && r.found) return showWho({face: r.face, name: r.name, birth: r.birth, tel: r.tel, debt: r.debt, living: r.living});
+  if (last || !faces.length) newGuest(X("Sizni tanimadim. Ro‘yxatdan o‘ting.", "Я вас не узнала. Зарегистрируйтесь."));
+}
+/** Rozilik so'rash: faqat kamera ishlayotgan bo'lsa. */
+function askFace() {
+  SAMPLES = [];
+  if (!K.face) return toNights();
+  if (!camInit) camStart();
+  $("fcAsk").hidden = false; $("fcCam").hidden = true; shots = []; enrolled = false; show("Face");
+  speak("Keyingi safar sizni o‘zim tanib olishim uchun, suratga tushasizmi?", "Сделать фото, чтобы в следующий раз я узнала вас сама?");
+}
+$("fcNo").addEventListener("click", () => { SAMPLES = []; toNights(); });
+$("fcSkip").addEventListener("click", () => { SAMPLES = []; toNights(); });
+$("fcYes").addEventListener("click", () => {
+  const id = scanId, no = () => { SAMPLES = []; toNights(X("Kamera ochilmadi. Suratsiz davom etamiz.", "Камера не открылась. Продолжим без фото.")); };
+  shots = []; enrolled = false; drawDots(); $("fcAsk").hidden = true; $("fcCam").hidden = false;
+  $("fcSt").textContent = ready ? X("Kameraga qarang", "Посмотрите в камеру") + "" : X("Kamera tayyorlanmoqda…", "Камера включается…");
+  camOpen(no);
+  setTimeout(() => { if (!ready && id === scanId && !$("sFace").hidden) no(); }, 40000);     // tanish dasturi yuklanmadi (internet)
+});
+/** Avtomatik 6 ta surat: bittasi yomon chiqsa ham, orasidan eng yaxshi 3 tasi olinadi. */
+let shots = [], enrolled = false;
+const drawDots = () => { $("fcDots").innerHTML = Array.from({length: SHOTS}, (_, i) => `<i class="${i < shots.length ? "on" : ""}"></i>`).join(""); };
+async function enroll(a) {
+  if ($("sFace").hidden || enrolled) return;
+  shots.push(a); drawDots();
+  const f = document.createElement("div"); f.className = "flash"; document.body.append(f); setTimeout(() => f.remove(), 300);
+  if (shots.length < SHOTS) { $("fcSt").textContent = X("Suratga olyapman, qarab turing", "Снимаю, смотрите в камеру") + ` (${shots.length}/${SHOTS})`; await wait(250); return; }
+  // bir odamning suratlari: boshqalariga eng yaqin turgan surat markaz bo'ladi, undan uzoqlari tashlanadi
+  const D = (x, y) => faceapi.euclideanDistance(x.d, y.d), sum = x => shots.reduce((n, y) => n + D(x, y), 0), mid = [...shots].sort((x, y) => sum(x) - sum(y))[0];
+  const good = shots.filter(x => D(x, mid) <= 0.45).sort((x, y) => y.q - x.q).slice(0, 3);
+  if (good.length < 3) { shots = []; drawDots(); $("fcSt").textContent = X("Yaxshi chiqmadi. Yana bir marta kameraga qarang", "Не получилось. Посмотрите в камеру ещё раз"); await wait(600); return; }
+  enrolled = true; SAMPLES = good.map(x => x.d.map(n => Math.round(n * 1e5) / 1e5));
+  $("fcSt").textContent = X("Tayyor! Eng yaxshisi saqlab qolindi", "Готово! Лучшее фото сохранено");
+  await wait(900);
+  if (!$("sFace").hidden) toNights();
+}
+
+boot();
+}
+</script>
+</body>
+</html>
