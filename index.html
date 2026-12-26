@@ -88,8 +88,6 @@ h2{font-size:30px;margin:0}
 .pay .left{background:var(--co);color:var(--on)}.pay .left span{color:var(--on)}
 .timer{font-size:22px;font-weight:700}
 .timer.low{color:var(--rd)}
-.test{border:2px dashed var(--am);border-radius:14px;padding:12px 14px}
-.test .row button{height:60px;border-radius:12px;border:0;background:var(--am);font-weight:700;font-size:20px}
 .room{font-size:72px;font-weight:800;color:var(--cot);line-height:1}
 .ok{font-size:64px;line-height:1}
 .choice{width:100%;border:3px solid var(--am);border-radius:18px;padding:18px 20px;background:#fff8e8}
@@ -218,7 +216,6 @@ h2{font-size:30px;margin:0}
     <p class="cover" id="pCover"></p>
     <p style="margin:0;font-size:22px" data-th="p_inst"></p>
     <p class="mut" style="margin:0;font-size:18px" data-t="p_note"></p>
-    <div class="test" id="testBox" hidden><div class="mut" style="font-size:16px;margin-bottom:8px">TEST REJIMI — kupyura qabul qilgich o‘rniga tugmalar (pul haqiqatan yoziladi, «Kiosk» kassasiga tushadi)</div><div class="row" id="testBills"></div></div>
     <div class="err" id="pErr"></div>
     <button class="sec" id="cancelBtn"></button>
     <div class="row" id="finishRow"></div>
@@ -482,8 +479,6 @@ async function boot() {
   if (!tokGet()) return show("Login");
   try { K = await api("kiosk_info"); }
   catch (e) { if (e.message !== "auth") { $("lgErr").textContent = e.message; tokSet(""); show("Login"); } return; }
-  $("testBox").hidden = !K.test;
-  $("testBills").innerHTML = [5000, 10000, 20000, 50000, 100000, 200000].map(a => `<button type="button" data-bill="${a}">${fmt(a)}</button>`).join("");
   applyLang();
   // oldingi seans tugamagan bo'lsa (masalan sahifa qayta yuklandi) — to'lov ekraniga qaytish
   try { const st = await api("kiosk_status", {}); if (st.sess) { sess = st.sess; enterPay(); if (K.face) camStart(); return; } } catch (e) {}
@@ -731,15 +726,6 @@ async function pollStatus() {
     const was = sess.paid; sess = r.sess; deadline = Date.now() + sess.sec * 1000; if (sess.paid !== was) { $("pErr").textContent = ""; drawPay(); paidSay(was); }
   } catch (e) {}
 }
-$("testBills").addEventListener("click", async e => {
-  const b = e.target.closest("button"); if (!b || busy || !sess) return; busy = true; $("pErr").textContent = "";
-  try {
-    const r = await api("kiosk_bill", {sid: sess.id, amount: +b.dataset.bill, bill_id: "t" + Date.now() + Math.random().toString(36).slice(2, 6)});
-    if (r.done) { stopPay(); return showDone(r.done); }
-    if (r.sess) { const was = sess.paid; sess = r.sess; deadline = Date.now() + sess.sec * 1000; drawPay(); paidSay(was); }
-  } catch (x) { if (x.message !== "auth") $("pErr").textContent = trErr(x.message); }
-  finally { busy = false; }
-});
 $("finishRow").addEventListener("click", async e => {
   if (e.target.closest("[data-need]") && sess && !busy) {
     const m = Math.round(sess.min - sess.paid);
